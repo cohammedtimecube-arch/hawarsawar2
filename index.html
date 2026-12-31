@@ -1,5 +1,570 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#681c38">
+
+    <title>HawarSawar | Internal Coordination</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        :root {
+            --burgundy: #681c38;
+            --burgundy-dark: #421225;
+            --gold: #c7a66a;
+            --background: #f5f3f1;
+            --surface: #ffffff;
+            --text: #28232a;
+            --muted: #77717a;
+            --border: #e8e1e4;
+            --green: #247a45;
+            --red: #b42318;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        button, input, textarea, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .topbar {
+            background: var(--burgundy-dark);
+            color: white;
+            padding: 19px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand span {
+            color: var(--gold);
+        }
+
+        .top-label {
+            color: #e9dce2;
+            font-size: 12px;
+        }
+
+        .container {
+            width: min(1100px, 92%);
+            margin: 35px auto;
+        }
+
+        .hero {
+            background: linear-gradient(
+                135deg,
+                var(--burgundy-dark),
+                var(--burgundy)
+            );
+            color: white;
+            padding: 35px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            margin-top: 0;
+            font-size: clamp(26px, 5vw, 38px);
+        }
+
+        .hero p {
+            color: #f0e3e9;
+            line-height: 1.7;
+        }
+
+        .card {
+            background: var(--surface);
+            padding: 25px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(35, 20, 30, 0.04);
+        }
+
+        .auth-card {
+            max-width: 480px;
+            margin: 35px auto;
+        }
+
+        h2 {
+            color: var(--burgundy);
+            margin-top: 0;
+        }
+
+        .field {
+            margin: 17px 0;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: white;
+            color: var(--text);
+        }
+
+        textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: 2px solid var(--gold);
+            border-color: var(--burgundy);
+        }
+
+        .primary-button {
+            background: var(--burgundy);
+            color: white;
+            border: 0;
+            padding: 13px 20px;
+            border-radius: 9px;
+            font-weight: 700;
+            width: 100%;
+        }
+
+        .primary-button:hover {
+            background: var(--burgundy-dark);
+        }
+
+        .secondary-button {
+            background: #f1e8ec;
+            color: var(--burgundy);
+            border: 1px solid var(--border);
+            padding: 11px 16px;
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        .text-button {
+            color: var(--burgundy);
+            background: transparent;
+            border: 0;
+            padding: 12px 0;
+            font-weight: 700;
+        }
+
+        .message {
+            min-height: 22px;
+            margin-top: 12px;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(220px, 1fr)
+            );
+            gap: 17px;
+        }
+
+        .status-card {
+            background: white;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+        }
+
+        .status-card h3 {
+            color: var(--burgundy);
+            margin-top: 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #edf6ef;
+            color: var(--green);
+        }
+
+        .pending {
+            background: #fff4df;
+            color: #946000;
+        }
+
+        .notice {
+            padding: 14px;
+            background: #fff8e9;
+            border: 1px solid #ead8ae;
+            color: #75551b;
+            border-radius: 10px;
+            line-height: 1.6;
+            margin: 18px 0;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 30px 15px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 20px auto;
+            }
+
+            .hero, .card {
+                padding: 21px;
+            }
+
+            .topbar {
+                padding: 17px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">HAWAR<span>SAWAR</span></div>
+    <div class="top-label">
+        INTERNAL COORDINATION PLATFORM
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- INTRODUCTION -->
+
+    <section class="hero">
+        <h1>HawarSawar</h1>
+
+        <p>
+            Internal coordination and emergency-alert
+            draft management platform.
+        </p>
+
+        <p>
+            Government Authority · Vodafone Qatar ·
+            HawarSawar Operations
+        </p>
+    </section>
+
+    <!-- LOGIN PANEL -->
+
+    <section id="loginPanel" class="card auth-card">
+
+        <h2>Sign in</h2>
+
+        <p>
+            Access your authorised internal account.
+        </p>
+
+        <form id="loginForm">
+
+            <div class="field">
+                <label for="loginEmail">Email address</label>
+                <input
+                    id="loginEmail"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="Enter your email"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="loginPassword">Password</label>
+                <input
+                    id="loginPassword"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button
+                id="loginButton"
+                class="primary-button"
+                type="submit"
+            >
+                Sign in
+            </button>
+
+        </form>
+
+        <button
+            id="showRegister"
+            class="text-button"
+            type="button"
+        >
+            Create an account
+        </button>
+
+        <div
+            id="authMessage"
+            class="message"
+            role="status"
+            aria-live="polite"
+        ></div>
+
+    </section>
+
+    <!-- REGISTRATION PANEL -->
+
+    <section
+        id="registerPanel"
+        class="card auth-card"
+        hidden
+    >
+
+        <h2>Create account</h2>
+
+        <p>
+            Register an account for internal platform access.
+            Account registration does not grant operational
+            authorisation.
+        </p>
+
+        <form id="registerForm">
+
+            <div class="field">
+                <label for="registerName">Full name</label>
+                <input
+                    id="registerName"
+                    type="text"
+                    autocomplete="name"
+                    placeholder="Your full name"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="registerEmail">Email address</label>
+                <input
+                    id="registerEmail"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="Your email"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="registerPassword">Password</label>
+                <input
+                    id="registerPassword"
+                    type="password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    placeholder="At least 8 characters"
+                    required
+                >
+            </div>
+
+            <button
+                id="registerButton"
+                class="primary-button"
+                type="submit"
+            >
+                Register
+            </button>
+
+        </form>
+
+        <button
+            id="showLogin"
+            class="text-button"
+            type="button"
+        >
+            Back to sign in
+        </button>
+
+    </section>
+
+    <!-- INTERNAL DASHBOARD -->
+
+    <section id="dashboard" hidden>
+
+        <div class="card">
+            <h2>Operations Dashboard</h2>
+
+            <p>
+                Welcome to the HawarSawar internal
+                coordination workspace.
+            </p>
+
+            <button
+                id="logoutButton"
+                class="secondary-button"
+                type="button"
+            >
+                Sign out
+            </button>
+        </div>
+
+        <div class="notice">
+            <strong>Internal-use notice:</strong>
+            This platform currently supports draft preparation
+            and basic validation only. It does not transmit
+            public emergency alerts.
+        </div>
+
+        <!-- ORGANISATIONS -->
+
+        <h2>Coordination parties</h2>
+
+        <div class="grid">
+
+            <article class="status-card">
+                <h3>Government Authority</h3>
+                <span class="status pending">
+                    Pending authorisation
+                </span>
+                <p>
+                    Official approval and oversight.
+                </p>
+            </article>
+
+            <article class="status-card">
+                <h3>Vodafone Qatar</h3>
+                <span class="status pending">
+                    API access pending
+                </span>
+                <p>
+                    Official carrier integration
+                    requires approved access.
+                </p>
+            </article>
+
+            <article class="status-card">
+                <h3>HawarSawar Operations</h3>
+                <span class="status">
+                    Internal workspace
+                </span>
+                <p>
+                    Draft preparation and coordination.
+                </p>
+            </article>
+
+        </div>
+
+        <!-- ALERT DRAFT -->
+
+        <section class="card" style="margin-top:25px">
+
+            <h2>Alert Draft Manager</h2>
+
+            <p>
+                Prepare a draft for internal review.
+            </p>
+
+            <div class="field">
+                <label for="alertTitle">Draft title</label>
+                <input
+                    id="alertTitle"
+                    type="text"
+                    maxlength="120"
+                    placeholder="Enter draft title"
+                >
+            </div>
+
+            <div class="field">
+                <label for="alertBody">Draft message</label>
+                <textarea
+                    id="alertBody"
+                    maxlength="5000"
+                    placeholder="Enter the draft message"
+                ></textarea>
+            </div>
+
+            <div class="field">
+                <label for="alertPriority">Priority</label>
+
+                <select id="alertPriority">
+                    <option value="">Select priority</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="critical">Critical</option>
+                </select>
+            </div>
+
+            <button
+                id="validateAlertButton"
+                class="primary-button"
+                type="button"
+            >
+                Validate draft
+            </button>
+
+            <div
+                id="alertMessage"
+                class="message"
+                role="status"
+                aria-live="polite"
+            ></div>
+
+            <div class="notice">
+                Validation checks basic draft fields only.
+                No public alert is sent or transmitted.
+            </div>
+
+        </section>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <p>HAWARSAWAR · INTERNAL COORDINATION PLATFORM</p>
+    <p>Government and carrier integrations require official authorisation.</p>
+</footer>
+
+<!-- SUPABASE AND APPLICATION SCRIPTS -->
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script src="supabase/config.js"></script>
 <script src="supabase/auth.js"></script>
+
 <script src="api.js"></script>
 <script src="app.js"></script>
+
+</body>
+</html>
