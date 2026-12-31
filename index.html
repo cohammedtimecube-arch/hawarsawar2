@@ -1,95 +1,95 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#681c38">
-    <title>HawarSawar | Alert Coordination</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-        body {
-            margin: 0;
-            background: #f5f2f3;
-            color: #292329;
-            font-family: Arial, sans-serif;
-        }
-        header {
-            background: #681c38;
-            color: white;
-            text-align: center;
-            padding: 24px 15px;
-        }
-        header h1 {
-            margin: 0;
-            letter-spacing: 2px;
-        }
-        main {
-            width: min(92%, 650px);
-            margin: 35px auto;
-        }
-        .panel {
-            background: white;
-            padding: 28px;
-            border-radius: 14px;
-            box-shadow: 0 4px 20px #00000012;
-        }
-        .hidden {
-            display: none !important;
-        }
-        h2 {
-            color: #681c38;
-        }
-        label {
-            display: block;
-            margin: 16px 0 7px;
-            font-weight: bold;
-        }
-        input, select, textarea {
-            width: 100%;
-            padding: 13px;
-            border: 1px solid #ccc;
-            border-radius: 7px;
-            font-size: 16px;
-            background: white;
-        }
-        textarea {
-            min-height: 110px;
-        }
-        button {
-            width: 100%;
-            padding: 14px;
-            margin-top: 16px;
-            border: none;
-            border-radius: 7px;
-            background: #681c38;
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        button.secondary {
-            background: #eee7ea;
-            color: #681c38;
-        }
-        button:disabled {
-            opacity: .6;
-        }
-        .message {
-            padding: 12px;
-            margin-top: 15px;
-            border-radius: 7px;
-            overflow-wrap: anywhere;
-        }
-        footer {
-            text-align: center;
-            padding: 20px;
-            color: #777;
-            font-size: 13px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#681c38">
+<title>HawarSawar | Alert Coordination</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: #f5f2f3;
+    color: #292329;
+    font-family: Arial, sans-serif;
+}
+header {
+    background: #681c38;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+}
+header h1 {
+    margin: 0;
+    letter-spacing: 2px;
+}
+main {
+    width: min(92%, 650px);
+    margin: 35px auto;
+}
+.panel {
+    background: white;
+    padding: 28px;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px #00000012;
+}
+.hidden {
+    display: none !important;
+}
+h2 {
+    color: #681c38;
+}
+label {
+    display: block;
+    margin: 16px 0 7px;
+    font-weight: bold;
+}
+input, textarea, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 16px;
+    background: white;
+}
+textarea {
+    min-height: 110px;
+}
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 16px;
+    border: none;
+    border-radius: 7px;
+    background: #681c38;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+button.secondary {
+    background: #eee7ea;
+    color: #681c38;
+}
+button:disabled {
+    opacity: .6;
+}
+.message {
+    margin-top: 15px;
+    padding: 12px;
+    background: #f5f0f2;
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+}
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+    font-size: 13px;
+}
+</style>
 </head>
 <body>
 <header>
@@ -97,128 +97,321 @@
     <p>Internal Alert Coordination Platform</p>
 </header>
 <main>
-    <!-- LOGIN PANEL -->
-    <section id="loginPanel" class="panel">
-        <h2>Login</h2>
-        <p>Welcome to HawarSawar.</p>
-        <form id="loginForm">
-            <label for="loginEmail">Email address</label>
-            <input
-                id="loginEmail"
-                name="email"
-                type="email"
-                placeholder="Enter your email address"
-                autocomplete="email"
-                required
-            >
-            <label for="loginPassword">Password</label>
-            <input
-                id="loginPassword"
-                name="password"
-                type="password"
-                placeholder="Enter your password"
-                autocomplete="current-password"
-                required
-            >
-            <button id="loginButton" type="submit">
-                Login
-            </button>
-        </form>
-        <button id="showRegister" class="secondary" type="button">
+<!-- LOGIN -->
+<section id="loginPanel" class="panel">
+    <h2>Login</h2>
+    <p>Welcome to HawarSawar.</p>
+    <form id="loginForm">
+        <label for="loginEmail">Email address</label>
+        <input id="loginEmail"
+               type="email"
+               placeholder="Enter your email"
+               autocomplete="email"
+               required>
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword"
+               type="password"
+               placeholder="Enter your password"
+               autocomplete="current-password"
+               required>
+        <button id="loginButton" type="submit">Login</button>
+    </form>
+    <button id="showRegister" class="secondary" type="button">
+        Create Account
+    </button>
+    <div id="authMessage" class="message" role="status"></div>
+</section>
+<!-- REGISTRATION -->
+<section id="registerPanel" class="panel hidden">
+    <h2>Create Account</h2>
+    <p>Register for internal platform access.</p>
+    <form id="registerForm">
+        <label for="registerName">Full name</label>
+        <input id="registerName"
+               type="text"
+               placeholder="Enter your full name"
+               autocomplete="name"
+               required>
+        <label for="registerEmail">Email address</label>
+        <input id="registerEmail"
+               type="email"
+               placeholder="Enter your email"
+               autocomplete="email"
+               required>
+        <label for="registerPassword">Create password</label>
+        <input id="registerPassword"
+               type="password"
+               placeholder="Create a password"
+               minlength="8"
+               autocomplete="new-password"
+               required>
+        <button id="registerButton" type="submit">
             Create Account
         </button>
-        <div id="authMessage" class="message" role="status"></div>
-    </section>
-    <!-- REGISTRATION PANEL -->
-    <section id="registerPanel" class="panel hidden">
-        <h2>Create Account</h2>
-        <p>Register for internal platform access.</p>
-        <form id="registerForm">
-            <label for="registerName">Full name</label>
-            <input
-                id="registerName"
-                name="fullName"
-                type="text"
-                placeholder="Enter your full name"
-                autocomplete="name"
-                required
-            >
-            <label for="registerEmail">Email address</label>
-            <input
-                id="registerEmail"
-                name="email"
-                type="email"
-                placeholder="Enter your email address"
-                autocomplete="email"
-                required
-            >
-            <label for="registerPassword">Create password</label>
-            <input
-                id="registerPassword"
-                name="password"
-                type="password"
-                placeholder="Create a password"
-                minlength="8"
-                autocomplete="new-password"
-                required
-            >
-            <button id="registerButton" type="submit">
-                Create Account
-            </button>
-        </form>
-        <button id="showLogin" class="secondary" type="button">
-            Back to Login
-        </button>
-    </section>
-    <!-- DASHBOARD -->
-    <section id="dashboard" class="panel hidden">
-        <h2>HawarSawar Dashboard</h2>
-        <p id="welcomeMessage">
-            Welcome to the internal dashboard.
-        </p>
-        <button id="logoutButton" class="secondary" type="button">
-            Logout
-        </button>
-        <hr>
-        <h2>Internal Alert Draft</h2>
-        <p>
-            Create a draft for internal review.
-            This feature does not transmit public alerts.
-        </p>
-        <label for="alertTitle">Draft title</label>
-        <input
-            id="alertTitle"
-            type="text"
-            placeholder="Enter draft title"
-        >
-        <label for="alertBody">Draft message</label>
-        <textarea
-            id="alertBody"
-            placeholder="Enter draft message"
-        ></textarea>
-        <label for="alertPriority">Priority</label>
-        <select id="alertPriority">
-            <option value="low">Low</option>
-            <option value="medium" selected>Medium</option>
-            <option value="high">High</option>
-            <option value="critical">Critical</option>
-        </select>
-        <button id="validateAlertButton" type="button">
-            Validate Draft
-        </button>
-        <div id="alertMessage" class="message" role="status"></div>
-    </section>
+    </form>
+    <button id="showLogin" class="secondary" type="button">
+        Back to Login
+    </button>
+</section>
+<!-- DASHBOARD -->
+<section id="dashboard" class="panel hidden">
+    <h2>HawarSawar Dashboard</h2>
+    <p id="welcomeMessage">Welcome.</p>
+    <button id="logoutButton" class="secondary" type="button">
+        Logout
+    </button>
+    <hr>
+    <h2>Internal Alert Draft</h2>
+    <p>Draft and review only. No public alerts are transmitted.</p>
+    <label for="alertTitle">Draft title</label>
+    <input id="alertTitle" type="text"
+           placeholder="Enter draft title">
+    <label for="alertBody">Draft message</label>
+    <textarea id="alertBody"
+              placeholder="Enter draft message"></textarea>
+    <label for="alertPriority">Priority</label>
+    <select id="alertPriority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+        <option value="critical">Critical</option>
+    </select>
+    <button id="validateAlertButton" type="button">
+        Validate Draft
+    </button>
+    <div id="alertMessage" class="message" role="status"></div>
+</section>
 </main>
 <footer>
     HawarSawar Internal Coordination Platform
     <br>
-    Internal draft and review only.
+    Internal draft and review environment.
 </footer>
-<!-- LOAD DEPENDENCIES IN ORDER -->
+<!-- SUPABASE LIBRARY -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase/config.js"></script>
-<script src="supabase/auth.js"></script>
-<script src="api.js"></script>
-<script src="app.js"></script>
+<script>
+"use strict";
+/* ==========================================
+   HAWARSAWAR COMPLETE FRONTEND
+   Authentication + Navigation + Draft Validation
+   ========================================== */
+(() => {
+    const PROJECT_URL =
+        "https://hpoiqkjwljlfmcdxctge.supabase.co";
+    const PUBLISHABLE_KEY =
+        "sb_publishable_mc6bvUQ11fRcuCbmwRvmgg_mHjBA9g-";
+    const API_URL =
+        "https://hawarsawar2.onrender.com";
+    const $ = id => document.getElementById(id);
+    const loginPanel = $("loginPanel");
+    const registerPanel = $("registerPanel");
+    const dashboard = $("dashboard");
+    const authMessage = $("authMessage");
+    const alertMessage = $("alertMessage");
+    let client = null;
+    function showMessage(element, message) {
+        element.textContent = message;
+    }
+    function showPanel(panel) {
+        [loginPanel, registerPanel, dashboard].forEach(item => {
+            item.classList.add("hidden");
+        });
+        panel.classList.remove("hidden");
+    }
+    function initializeSupabase() {
+        if (!window.supabase ||
+            typeof window.supabase.createClient !== "function") {
+            showMessage(
+                authMessage,
+                "Supabase library unavailable. Check your internet connection."
+            );
+            return false;
+        }
+        try {
+            client = window.supabase.createClient(
+                PROJECT_URL,
+                PUBLISHABLE_KEY
+            );
+            console.log("HawarSawar Supabase initialized.");
+            return true;
+        } catch (error) {
+            console.error(error);
+            showMessage(authMessage, error.message);
+            return false;
+        }
+    }
+    // LOGIN / REGISTER NAVIGATION
+    $("showRegister").addEventListener("click", () => {
+        showMessage(authMessage, "");
+        showPanel(registerPanel);
+    });
+    $("showLogin").addEventListener("click", () => {
+        showMessage(authMessage, "");
+        showPanel(loginPanel);
+    });
+    // REGISTRATION
+    $("registerForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        const name = $("registerName").value.trim();
+        const email = $("registerEmail").value.trim();
+        const password = $("registerPassword").value;
+        const button = $("registerButton");
+        if (!name || !email || password.length < 8) {
+            showMessage(
+                authMessage,
+                "Enter your name, a valid email, and a password of at least 8 characters."
+            );
+            return;
+        }
+        button.disabled = true;
+        button.textContent = "Creating account...";
+        try {
+            if (!client && !initializeSupabase()) {
+                throw new Error("Supabase initialization failed.");
+            }
+            const { data, error } = await client.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: {
+                        full_name: name
+                    }
+                }
+            });
+            if (error) throw error;
+            $("registerForm").reset();
+            showMessage(
+                authMessage,
+                data.session
+                    ? "Account created successfully."
+                    : "Registration submitted. Please check your email for confirmation."
+            );
+            if (data.session) {
+                showDashboard(data.user);
+            }
+        } catch (error) {
+            console.error("Registration error:", error);
+            showMessage(
+                authMessage,
+                error.message || "Registration failed."
+            );
+        } finally {
+            button.disabled = false;
+            button.textContent = "Create Account";
+        }
+    });
+    // LOGIN
+    $("loginForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        const email = $("loginEmail").value.trim();
+        const password = $("loginPassword").value;
+        const button = $("loginButton");
+        button.disabled = true;
+        button.textContent = "Signing in...";
+        try {
+            if (!client && !initializeSupabase()) {
+                throw new Error("Supabase initialization failed.");
+            }
+            const { data, error } =
+                await client.auth.signInWithPassword({
+                    email,
+                    password
+                });
+            if (error) throw error;
+            showDashboard(data.user);
+        } catch (error) {
+            console.error("Login error:", error);
+            showMessage(authMessage, error.message);
+        } finally {
+            button.disabled = false;
+            button.textContent = "Login";
+        }
+    });
+    // DASHBOARD
+    function showDashboard(user) {
+        showPanel(dashboard);
+        $("welcomeMessage").textContent =
+            "Welcome, " + (user?.email || "User");
+    }
+    // LOGOUT
+    $("logoutButton").addEventListener("click", async () => {
+        try {
+            const { error } = await client.auth.signOut();
+            if (error) throw error;
+            showPanel(loginPanel);
+            showMessage(authMessage, "Logged out successfully.");
+        } catch (error) {
+            showMessage(authMessage, error.message);
+        }
+    });
+    // EXISTING SESSION
+    async function restoreSession() {
+        try {
+            if (!client) return;
+            const { data, error } =
+                await client.auth.getSession();
+            if (error) throw error;
+            if (data.session?.user) {
+                showDashboard(data.session.user);
+            }
+        } catch (error) {
+            console.error("Session error:", error);
+        }
+    }
+    // DRAFT VALIDATION ONLY
+    $("validateAlertButton").addEventListener("click", async () => {
+        const title = $("alertTitle").value.trim();
+        const body = $("alertBody").value.trim();
+        const priority = $("alertPriority").value;
+        if (!title || !body) {
+            showMessage(
+                alertMessage,
+                "Enter a draft title and message."
+            );
+            return;
+        }
+        const button = $("validateAlertButton");
+        button.disabled = true;
+        button.textContent = "Validating...";
+        try {
+            const response = await fetch(
+                API_URL + "/api/alerts/validate",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        title,
+                        body,
+                        priority
+                    })
+                }
+            );
+            const result = await response.json();
+            if (!response.ok || result.success !== true) {
+                throw new Error(
+                    result.message || "Draft validation failed."
+                );
+            }
+            showMessage(
+                alertMessage,
+                result.message || "Draft validated. No alert transmitted."
+            );
+        } catch (error) {
+            showMessage(alertMessage, error.message);
+        } finally {
+            button.disabled = false;
+            button.textContent = "Validate Draft";
+        }
+    });
+    // INITIALIZE
+    showPanel(loginPanel);
+    if (initializeSupabase()) {
+        restoreSession();
+    }
+    console.log("HawarSawar frontend initialized.");
+})();
+</script>
 </body>
 </html>
