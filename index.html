@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,413 +6,826 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#681c38">
 <title>HawarSawar | Alert Coordination</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-* {
-    box-sizing: border-box;
+:root {
+  --burgundy:#681c38;
+  --dark:#35101f;
+  --gold:#c9a45c;
+  --background:#f5f3f4;
+  --white:#fff;
+  --text:#272127;
+  --muted:#777078;
+  --border:#e7e0e4;
+  --green:#16794b;
 }
+* { box-sizing:border-box; }
 body {
-    margin: 0;
-    background: #f5f2f3;
-    color: #292329;
-    font-family: Arial, sans-serif;
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--background);
+  color:var(--text);
 }
 header {
-    background: #681c38;
-    color: white;
-    text-align: center;
-    padding: 25px 15px;
+  background:var(--burgundy);
+  color:white;
+  padding:19px 22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
 }
-header h1 {
-    margin: 0;
-    letter-spacing: 2px;
+.brand { font-size:23px;font-weight:800;letter-spacing:.4px; }
+.brand span { color:var(--gold); }
+header small { display:block;color:#eadde2;margin-top:3px; }
+main { max-width:900px;margin:30px auto;padding:0 16px 50px; }
+.card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:22px;
+  margin-bottom:18px;
+  box-shadow:0 4px 16px #30101a0a;
 }
-main {
-    width: min(92%, 650px);
-    margin: 35px auto;
-}
-.panel {
-    background: white;
-    padding: 28px;
-    border-radius: 14px;
-    box-shadow: 0 4px 20px #00000012;
-}
-.hidden {
-    display: none !important;
-}
-h2 {
-    color: #681c38;
-}
+h1,h2,h3 { color:var(--dark); }
+h1 { font-size:25px;margin-top:0; }
+h2 { font-size:19px;margin-top:0; }
+p { line-height:1.55; }
 label {
-    display: block;
-    margin: 16px 0 7px;
-    font-weight: bold;
+  display:block;
+  font-weight:650;
+  font-size:14px;
+  margin:14px 0 7px;
 }
-input, textarea, select {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #ccc;
-    border-radius: 7px;
-    font-size: 16px;
-    background: white;
-}
-textarea {
-    min-height: 110px;
+input,select {
+  width:100%;
+  padding:13px;
+  border:1px solid #d9cfd5;
+  border-radius:9px;
+  font-size:16px;
+  background:white;
+  color:var(--text);
 }
 button {
-    width: 100%;
-    padding: 14px;
-    margin-top: 16px;
-    border: none;
-    border-radius: 7px;
-    background: #681c38;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
+  border:0;
+  background:var(--burgundy);
+  color:white;
+  padding:12px 17px;
+  border-radius:9px;
+  font-size:15px;
+  font-weight:650;
+  cursor:pointer;
 }
+button:disabled { opacity:.55;cursor:not-allowed; }
 button.secondary {
-    background: #eee7ea;
-    color: #681c38;
+  background:#eee8eb;
+  color:var(--burgundy);
 }
-button:disabled {
-    opacity: .6;
+button.danger { background:#a52d3e; }
+button.gold { background:var(--gold);color:#291b0d; }
+.actions {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-top:15px;
 }
+.hidden { display:none!important; }
 .message {
-    margin-top: 15px;
-    padding: 12px;
-    background: #f5f0f2;
-    border-radius: 7px;
-    overflow-wrap: anywhere;
+  padding:12px;
+  border-radius:9px;
+  margin-top:13px;
+  background:#f1edf0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.message.error { background:#fcebed;color:#9b2338; }
+.message.success { background:#e8f5ed;color:#17653e; }
+.muted { color:var(--muted);font-size:13px; }
+.phone-item {
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:14px;
+  margin-top:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.phone-number { font-weight:750;font-size:17px; }
+.primary-label {
+  color:var(--green);
+  font-size:12px;
+  font-weight:750;
+  display:block;
+  margin-top:5px;
+}
+.status {
+  display:inline-block;
+  border-radius:20px;
+  background:#eee8eb;
+  padding:5px 10px;
+  font-size:12px;
+  font-weight:700;
+}
+.notice {
+  border-left:4px solid var(--gold);
+  background:#faf6ed;
+  padding:13px;
+  border-radius:5px;
+  font-size:13px;
+  line-height:1.5;
 }
 footer {
-    text-align: center;
-    padding: 20px;
-    color: #777;
-    font-size: 13px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:20px;
+}
+@media(max-width:500px) {
+  main { margin-top:17px; }
+  .card { padding:17px; }
+  header { padding:15px; }
 }
 </style>
 </head>
+
 <body>
+
 <header>
-    <h1>HAWARS AWAR</h1>
-    <p>Internal Alert Coordination Platform</p>
+  <div>
+    <div class="brand">HAWAR<span>SAWAR</span></div>
+    <small>Internal Alert Coordination Platform</small>
+  </div>
+  <span class="status">QATAR 🇶🇦</span>
 </header>
+
 <main>
+
 <!-- LOGIN -->
-<section id="loginPanel" class="panel">
-    <h2>Login</h2>
-    <p>Welcome to HawarSawar.</p>
-    <form id="loginForm">
-        <label for="loginEmail">Email address</label>
-        <input id="loginEmail"
-               type="email"
-               placeholder="Enter your email"
-               autocomplete="email"
-               required>
-        <label for="loginPassword">Password</label>
-        <input id="loginPassword"
-               type="password"
-               placeholder="Enter your password"
-               autocomplete="current-password"
-               required>
-        <button id="loginButton" type="submit">Login</button>
-    </form>
-    <button id="showRegister" class="secondary" type="button">
-        Create Account
-    </button>
-    <div id="authMessage" class="message" role="status"></div>
+<section id="loginPanel" class="card">
+  <h1>Welcome to HawarSawar</h1>
+  <p class="muted">Sign in to your coordination account.</p>
+
+  <form id="loginForm">
+    <label for="loginEmail">Email address</label>
+    <input id="loginEmail" type="email" autocomplete="email" required>
+
+    <label for="loginPassword">Password</label>
+    <input id="loginPassword" type="password"
+      autocomplete="current-password" required>
+
+    <div class="actions">
+      <button id="loginButton" type="submit">Login</button>
+      <button class="secondary" type="button"
+        id="showRegister">Create Account</button>
+    </div>
+  </form>
+  <div id="loginMessage" class="message hidden"></div>
 </section>
-<!-- REGISTRATION -->
-<section id="registerPanel" class="panel hidden">
-    <h2>Create Account</h2>
-    <p>Register for internal platform access.</p>
-    <form id="registerForm">
-        <label for="registerName">Full name</label>
-        <input id="registerName"
-               type="text"
-               placeholder="Enter your full name"
-               autocomplete="name"
-               required>
-        <label for="registerEmail">Email address</label>
-        <input id="registerEmail"
-               type="email"
-               placeholder="Enter your email"
-               autocomplete="email"
-               required>
-        <label for="registerPassword">Create password</label>
-        <input id="registerPassword"
-               type="password"
-               placeholder="Create a password"
-               minlength="8"
-               autocomplete="new-password"
-               required>
-        <button id="registerButton" type="submit">
-            Create Account
-        </button>
-    </form>
-    <button id="showLogin" class="secondary" type="button">
-        Back to Login
-    </button>
+
+<!-- REGISTER -->
+<section id="registerPanel" class="card hidden">
+  <h1>Create your account</h1>
+  <p class="muted">Register for HawarSawar.</p>
+
+  <form id="registerForm">
+    <label for="registerName">Full name</label>
+    <input id="registerName" autocomplete="name" required>
+
+    <label for="registerEmail">Email address</label>
+    <input id="registerEmail" type="email"
+      autocomplete="email" required>
+
+    <label for="registerPassword">Password</label>
+    <input id="registerPassword" type="password"
+      minlength="8" autocomplete="new-password" required>
+
+    <div class="actions">
+      <button id="registerButton" type="submit">Create Account</button>
+      <button class="secondary" type="button"
+        id="backToLogin">Back to Login</button>
+    </div>
+  </form>
+  <div id="registerMessage" class="message hidden"></div>
 </section>
+
 <!-- DASHBOARD -->
-<section id="dashboard" class="panel hidden">
-    <h2>HawarSawar Dashboard</h2>
-    <p id="welcomeMessage">Welcome.</p>
-    <button id="logoutButton" class="secondary" type="button">
+<section id="dashboardPanel" class="hidden">
+
+  <div class="card">
+    <h1>HawarSawar Dashboard</h1>
+    <p>Welcome, <strong id="userName">User</strong>.</p>
+    <p class="muted" id="userEmail"></p>
+    <div class="actions">
+      <button class="secondary" id="refreshButton" type="button">
+        Refresh
+      </button>
+      <button class="danger" id="logoutButton" type="button">
         Logout
-    </button>
-    <hr>
-    <h2>Internal Alert Draft</h2>
-    <p>Draft and review only. No public alerts are transmitted.</p>
-    <label for="alertTitle">Draft title</label>
-    <input id="alertTitle" type="text"
-           placeholder="Enter draft title">
-    <label for="alertBody">Draft message</label>
-    <textarea id="alertBody"
-              placeholder="Enter draft message"></textarea>
-    <label for="alertPriority">Priority</label>
-    <select id="alertPriority">
-        <option value="low">Low</option>
-        <option value="medium" selected>Medium</option>
-        <option value="high">High</option>
-        <option value="critical">Critical</option>
-    </select>
-    <button id="validateAlertButton" type="button">
-        Validate Draft
-    </button>
-    <div id="alertMessage" class="message" role="status"></div>
+      </button>
+    </div>
+    <div id="dashboardMessage" class="message hidden"></div>
+  </div>
+
+  <!-- PERSONAL PHONE NUMBERS -->
+  <div class="card">
+    <h2>My Phone Numbers 🇶🇦</h2>
+    <p class="muted">
+      Manage multiple Qatari phone numbers associated with your account.
+    </p>
+
+    <form id="phoneForm">
+      <label for="phoneNumber">Qatar phone number</label>
+      <input id="phoneNumber" type="tel"
+        placeholder="+974XXXXXXXX"
+        inputmode="tel"
+        autocomplete="tel"
+        required>
+
+      <p class="muted">
+        Enter the full international format: +974 followed by eight digits.
+      </p>
+
+      <button id="addPhoneButton" type="submit">
+        + Add Phone Number
+      </button>
+    </form>
+
+    <div id="phoneMessage" class="message hidden"></div>
+
+    <h3>Saved numbers</h3>
+    <div id="phoneList">
+      <p class="muted">Loading phone numbers...</p>
+    </div>
+  </div>
+
+  <!-- ORGANISATION CONTACTS -->
+  <div class="card">
+    <h2>Organisation Contact Directory</h2>
+    <p>
+      Shared organisational contacts are intended for authorised
+      administrators and approved staff.
+    </p>
+    <div class="notice">
+      The directory is not yet enabled for editing. Administrator
+      authentication, role permissions and verification must be
+      implemented before shared contacts can be accessed or managed.
+    </div>
+  </div>
+
+  <!-- ALERT COORDINATION -->
+  <div class="card">
+    <h2>Alert Coordination</h2>
+    <span class="status">Internal draft mode</span>
+    <p class="muted">
+      This area is for internal coordination only. It does not
+      transmit public emergency alerts.
+    </p>
+  </div>
+
 </section>
+
 </main>
+
 <footer>
-    HawarSawar Internal Coordination Platform
-    <br>
-    Internal draft and review environment.
+  HawarSawar · Qatar · Internal Coordination Platform
 </footer>
-<!-- SUPABASE LIBRARY -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 "use strict";
-/* ==========================================
-   HAWARSAWAR COMPLETE FRONTEND
-   Authentication + Navigation + Draft Validation
-   ========================================== */
-(() => {
-    const PROJECT_URL =
-        "https://hpoiqkjwljlfmcdxctge.supabase.co";
-    const PUBLISHABLE_KEY =
-        "sb_publishable_mc6bvUQ11fRcuCbmwRvmgg_mHjBA9g-";
-    const API_URL =
-        "https://hawarsawar2.onrender.com";
-    const $ = id => document.getElementById(id);
-    const loginPanel = $("loginPanel");
-    const registerPanel = $("registerPanel");
-    const dashboard = $("dashboard");
-    const authMessage = $("authMessage");
-    const alertMessage = $("alertMessage");
-    let client = null;
-    function showMessage(element, message) {
-        element.textContent = message;
+
+/* ========================================
+   HAWARSAWAR CONFIGURATION
+======================================== */
+
+const PROJECT_URL =
+  "https://hpoiqkjwljlfmcdxctge.supabase.co";
+
+const PUBLISHABLE_KEY =
+  "sb_publishable_mc6bvUQ11fRcuCbmwRvmgg_mHjBA9g-";
+
+const SITE_URL =
+  "https://hawarsawar2-1.onrender.com";
+
+let supabaseClient = null;
+let currentUser = null;
+
+/* ========================================
+   ELEMENT HELPERS
+======================================== */
+
+const $ = id => document.getElementById(id);
+
+function showPanel(panelId) {
+  ["loginPanel", "registerPanel", "dashboardPanel"]
+    .forEach(id => $(id).classList.add("hidden"));
+
+  $(panelId).classList.remove("hidden");
+}
+
+function message(id, text, type = "") {
+  const element = $(id);
+  element.textContent = text;
+  element.className = "message" + (type ? " " + type : "");
+  element.classList.remove("hidden");
+}
+
+function clearMessage(id) {
+  $(id).classList.add("hidden");
+  $(id).textContent = "";
+}
+
+function setBusy(buttonId, busy, normalText, busyText) {
+  const button = $(buttonId);
+  button.disabled = busy;
+  button.textContent = busy ? busyText : normalText;
+}
+
+/* ========================================
+   INITIALISE SUPABASE
+======================================== */
+
+function initialiseSupabase() {
+  if (!window.supabase || !window.supabase.createClient) {
+    throw new Error(
+      "Supabase library could not load. Check your internet connection."
+    );
+  }
+
+  supabaseClient = window.supabase.createClient(
+    PROJECT_URL,
+    PUBLISHABLE_KEY,
+    {
+      auth: {
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true
+      }
     }
-    function showPanel(panel) {
-        [loginPanel, registerPanel, dashboard].forEach(item => {
-            item.classList.add("hidden");
+  );
+}
+
+/* ========================================
+   LOGIN
+======================================== */
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage("loginMessage");
+
+  if (!supabaseClient) {
+    message("loginMessage", "Supabase is unavailable.", "error");
+    return;
+  }
+
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+
+  setBusy("loginButton", true, "Login", "Signing in...");
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw error;
+
+    currentUser = data.user;
+    await loadDashboard();
+
+  } catch (error) {
+    message("loginMessage", error.message, "error");
+  } finally {
+    setBusy("loginButton", false, "Login", "Signing in...");
+  }
+});
+
+/* ========================================
+   REGISTRATION
+======================================== */
+
+$("registerForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage("registerMessage");
+
+  if (!supabaseClient) {
+    message("registerMessage", "Supabase is unavailable.", "error");
+    return;
+  }
+
+  const name = $("registerName").value.trim();
+  const email = $("registerEmail").value.trim();
+  const password = $("registerPassword").value;
+
+  if (!name) {
+    message("registerMessage", "Please enter your name.", "error");
+    return;
+  }
+
+  if (password.length < 8) {
+    message("registerMessage",
+      "Password must contain at least 8 characters.", "error");
+    return;
+  }
+
+  setBusy("registerButton", true,
+    "Create Account", "Creating account...");
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: SITE_URL,
+          data: {
+            full_name: name
+          }
+        }
+      });
+
+    if (error) throw error;
+
+    if (data.session) {
+      currentUser = data.user;
+      await loadDashboard();
+    } else {
+      message(
+        "registerMessage",
+        "Registration submitted. Please check your email and confirm your account before logging in.",
+        "success"
+      );
+    }
+
+  } catch (error) {
+    message("registerMessage", error.message, "error");
+  } finally {
+    setBusy("registerButton", false,
+      "Create Account", "Creating account...");
+  }
+});
+
+/* ========================================
+   NAVIGATION
+======================================== */
+
+$("showRegister").addEventListener("click", () => {
+  $("registerForm").reset();
+  clearMessage("registerMessage");
+  showPanel("registerPanel");
+});
+
+$("backToLogin").addEventListener("click", () => {
+  clearMessage("loginMessage");
+  showPanel("loginPanel");
+});
+
+/* ========================================
+   DASHBOARD
+======================================== */
+
+async function loadDashboard() {
+  const { data, error } =
+    await supabaseClient.auth.getSession();
+
+  if (error) throw error;
+
+  if (!data.session) {
+    currentUser = null;
+    showPanel("loginPanel");
+    return;
+  }
+
+  currentUser = data.session.user;
+
+  const name =
+    currentUser.user_metadata?.full_name || "User";
+
+  $("userName").textContent = name;
+  $("userEmail").textContent = currentUser.email || "";
+
+  showPanel("dashboardPanel");
+
+  await loadPhoneNumbers();
+}
+
+/* ========================================
+   PHONE NUMBER VALIDATION
+======================================== */
+
+function normaliseQatarPhone(value) {
+  let number = value.trim().replace(/[\s()-]/g, "");
+
+  if (/^974[0-9]{8}$/.test(number)) {
+    number = "+" + number;
+  }
+
+  if (/^[0-9]{8}$/.test(number)) {
+    number = "+974" + number;
+  }
+
+  if (!/^\+974[0-9]{8}$/.test(number)) {
+    throw new Error(
+      "Enter a valid Qatar number: +974 followed by eight digits."
+    );
+  }
+
+  return number;
+}
+
+/* ========================================
+   LOAD PERSONAL NUMBERS
+======================================== */
+
+async function loadPhoneNumbers() {
+  const list = $("phoneList");
+
+  if (!currentUser) return;
+
+  list.textContent = "Loading phone numbers...";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("user_phone_numbers")
+      .select("id, phone_number, is_primary, verified_at, created_at")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    list.replaceChildren();
+
+    if (!data || data.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "No phone numbers added yet.";
+      list.appendChild(empty);
+      return;
+    }
+
+    data.forEach(phone => {
+      const item = document.createElement("div");
+      item.className = "phone-item";
+
+      const details = document.createElement("div");
+
+      const number = document.createElement("div");
+      number.className = "phone-number";
+      number.textContent = phone.phone_number;
+
+      const primary = document.createElement("span");
+      primary.className = "primary-label";
+      primary.textContent = phone.is_primary
+        ? "PRIMARY NUMBER"
+        : "SAVED NUMBER";
+
+      const verification = document.createElement("span");
+      verification.className = "muted";
+      verification.textContent = phone.verified_at
+        ? "Ownership verified"
+        : "Not yet verified";
+
+      details.append(number, primary, verification);
+
+      const controls = document.createElement("div");
+      controls.className = "actions";
+
+      if (!phone.is_primary) {
+        const primaryButton = document.createElement("button");
+        primaryButton.className = "secondary";
+        primaryButton.type = "button";
+        primaryButton.textContent = "Set Primary";
+
+        primaryButton.addEventListener("click", () => {
+          setPrimaryPhone(phone.id);
         });
-        panel.classList.remove("hidden");
+
+        controls.appendChild(primaryButton);
+      }
+
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "danger";
+      deleteButton.type = "button";
+      deleteButton.textContent = "Remove";
+
+      deleteButton.addEventListener("click", () => {
+        removePhone(phone.id);
+      });
+
+      controls.appendChild(deleteButton);
+
+      item.append(details, controls);
+      list.appendChild(item);
+    });
+
+  } catch (error) {
+    list.textContent = "Could not load numbers: " + error.message;
+  }
+}
+
+/* ========================================
+   ADD PHONE NUMBER
+======================================== */
+
+$("phoneForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage("phoneMessage");
+
+  if (!currentUser) {
+    message("phoneMessage",
+      "Please log in again.", "error");
+    return;
+  }
+
+  setBusy("addPhoneButton", true,
+    "+ Add Phone Number", "Adding...");
+
+  try {
+    const phone = normaliseQatarPhone(
+      $("phoneNumber").value
+    );
+
+    const { data: existing, error: checkError } =
+      await supabaseClient
+        .from("user_phone_numbers")
+        .select("id")
+        .eq("user_id", currentUser.id)
+        .eq("phone_number", phone)
+        .maybeSingle();
+
+    if (checkError) throw checkError;
+
+    if (existing) {
+      throw new Error("This phone number is already saved.");
     }
-    function initializeSupabase() {
-        if (!window.supabase ||
-            typeof window.supabase.createClient !== "function") {
-            showMessage(
-                authMessage,
-                "Supabase library unavailable. Check your internet connection."
-            );
-            return false;
+
+    const { data: numbers, error: countError } =
+      await supabaseClient
+        .from("user_phone_numbers")
+        .select("id")
+        .eq("user_id", currentUser.id);
+
+    if (countError) throw countError;
+
+    const makePrimary = !numbers || numbers.length === 0;
+
+    const { error } = await supabaseClient
+      .from("user_phone_numbers")
+      .insert({
+        user_id: currentUser.id,
+        phone_number: phone,
+        is_primary: makePrimary
+      });
+
+    if (error) throw error;
+
+    $("phoneForm").reset();
+
+    message("phoneMessage",
+      "Phone number added successfully. Ownership is not yet verified.",
+      "success");
+
+    await loadPhoneNumbers();
+
+  } catch (error) {
+    message("phoneMessage", error.message, "error");
+  } finally {
+    setBusy("addPhoneButton", false,
+      "+ Add Phone Number", "Adding...");
+  }
+});
+
+/* ========================================
+   SET PRIMARY NUMBER
+======================================== */
+
+async function setPrimaryPhone(phoneId) {
+  if (!currentUser) return;
+
+  if (!confirm("Set this number as your primary number?")) {
+    return;
+  }
+
+  try {
+    const { error: clearError } =
+      await supabaseClient
+        .from("user_phone_numbers")
+        .update({ is_primary: false })
+        .eq("user_id", currentUser.id);
+
+    if (clearError) throw clearError;
+
+    const { error: setError } =
+      await supabaseClient
+        .from("user_phone_numbers")
+        .update({ is_primary: true })
+        .eq("user_id", currentUser.id)
+        .eq("id", phoneId);
+
+    if (setError) throw setError;
+
+    message("phoneMessage",
+      "Primary number updated.", "success");
+
+    await loadPhoneNumbers();
+
+  } catch (error) {
+    message("phoneMessage", error.message, "error");
+    await loadPhoneNumbers();
+  }
+}
+
+/* ========================================
+   REMOVE PHONE NUMBER
+======================================== */
+
+async function removePhone(phoneId) {
+  if (!currentUser) return;
+
+  if (!confirm("Remove this saved phone number?")) {
+    return;
+  }
+
+  try {
+    const { error } = await supabaseClient
+      .from("user_phone_numbers")
+      .delete()
+      .eq("user_id", currentUser.id)
+      .eq("id", phoneId);
+
+    if (error) throw error;
+
+    message("phoneMessage",
+      "Phone number removed.", "success");
+
+    await loadPhoneNumbers();
+
+  } catch (error) {
+    message("phoneMessage", error.message, "error");
+  }
+}
+
+/* ========================================
+   REFRESH AND LOGOUT
+======================================== */
+
+$("refreshButton").addEventListener("click", async () => {
+  try {
+    await loadDashboard();
+    message("dashboardMessage",
+      "Dashboard refreshed.", "success");
+  } catch (error) {
+    message("dashboardMessage", error.message, "error");
+  }
+});
+
+$("logoutButton").addEventListener("click", async () => {
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+
+    currentUser = null;
+    showPanel("loginPanel");
+    $("loginForm").reset();
+
+  } catch (error) {
+    message("dashboardMessage", error.message, "error");
+  }
+});
+
+/* ========================================
+   AUTHENTICATION STATE
+======================================== */
+
+async function startApplication() {
+  try {
+    initialiseSupabase();
+
+    supabaseClient.auth.onAuthStateChange(
+      (event, session) => {
+        if (event === "SIGNED_OUT") {
+          currentUser = null;
+          showPanel("loginPanel");
         }
-        try {
-            client = window.supabase.createClient(
-                PROJECT_URL,
-                PUBLISHABLE_KEY
-            );
-            console.log("HawarSawar Supabase initialized.");
-            return true;
-        } catch (error) {
-            console.error(error);
-            showMessage(authMessage, error.message);
-            return false;
-        }
-    }
-    // LOGIN / REGISTER NAVIGATION
-    $("showRegister").addEventListener("click", () => {
-        showMessage(authMessage, "");
-        showPanel(registerPanel);
-    });
-    $("showLogin").addEventListener("click", () => {
-        showMessage(authMessage, "");
-        showPanel(loginPanel);
-    });
-    // REGISTRATION
-    $("registerForm").addEventListener("submit", async event => {
-        event.preventDefault();
-        const name = $("registerName").value.trim();
-        const email = $("registerEmail").value.trim();
-        const password = $("registerPassword").value;
-        const button = $("registerButton");
-        if (!name || !email || password.length < 8) {
-            showMessage(
-                authMessage,
-                "Enter your name, a valid email, and a password of at least 8 characters."
-            );
-            return;
-        }
-        button.disabled = true;
-        button.textContent = "Creating account...";
-        try {
-            if (!client && !initializeSupabase()) {
-                throw new Error("Supabase initialization failed.");
-            }
-            const { data, error } = await client.auth.signUp({
-                email,
-                password,
-                options: {
-                    data: {
-                        full_name: name
-                    }
-                }
-            });
-            if (error) throw error;
-            $("registerForm").reset();
-            showMessage(
-                authMessage,
-                data.session
-                    ? "Account created successfully."
-                    : "Registration submitted. Please check your email for confirmation."
-            );
-            if (data.session) {
-                showDashboard(data.user);
-            }
-        } catch (error) {
-            console.error("Registration error:", error);
-            showMessage(
-                authMessage,
-                error.message || "Registration failed."
-            );
-        } finally {
-            button.disabled = false;
-            button.textContent = "Create Account";
-        }
-    });
-    // LOGIN
-    $("loginForm").addEventListener("submit", async event => {
-        event.preventDefault();
-        const email = $("loginEmail").value.trim();
-        const password = $("loginPassword").value;
-        const button = $("loginButton");
-        button.disabled = true;
-        button.textContent = "Signing in...";
-        try {
-            if (!client && !initializeSupabase()) {
-                throw new Error("Supabase initialization failed.");
-            }
-            const { data, error } =
-                await client.auth.signInWithPassword({
-                    email,
-                    password
-                });
-            if (error) throw error;
-            showDashboard(data.user);
-        } catch (error) {
-            console.error("Login error:", error);
-            showMessage(authMessage, error.message);
-        } finally {
-            button.disabled = false;
-            button.textContent = "Login";
-        }
-    });
-    // DASHBOARD
-    function showDashboard(user) {
-        showPanel(dashboard);
-        $("welcomeMessage").textContent =
-            "Welcome, " + (user?.email || "User");
-    }
-    // LOGOUT
-    $("logoutButton").addEventListener("click", async () => {
-        try {
-            const { error } = await client.auth.signOut();
-            if (error) throw error;
-            showPanel(loginPanel);
-            showMessage(authMessage, "Logged out successfully.");
-        } catch (error) {
-            showMessage(authMessage, error.message);
-        }
-    });
-    // EXISTING SESSION
-    async function restoreSession() {
-        try {
-            if (!client) return;
-            const { data, error } =
-                await client.auth.getSession();
-            if (error) throw error;
-            if (data.session?.user) {
-                showDashboard(data.session.user);
-            }
-        } catch (error) {
-            console.error("Session error:", error);
-        }
-    }
-    // DRAFT VALIDATION ONLY
-    $("validateAlertButton").addEventListener("click", async () => {
-        const title = $("alertTitle").value.trim();
-        const body = $("alertBody").value.trim();
-        const priority = $("alertPriority").value;
-        if (!title || !body) {
-            showMessage(
-                alertMessage,
-                "Enter a draft title and message."
-            );
-            return;
-        }
-        const button = $("validateAlertButton");
-        button.disabled = true;
-        button.textContent = "Validating...";
-        try {
-            const response = await fetch(
-                API_URL + "/api/alerts/validate",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        title,
-                        body,
-                        priority
-                    })
-                }
-            );
-            const result = await response.json();
-            if (!response.ok || result.success !== true) {
-                throw new Error(
-                    result.message || "Draft validation failed."
-                );
-            }
-            showMessage(
-                alertMessage,
-                result.message || "Draft validated. No alert transmitted."
-            );
-        } catch (error) {
-            showMessage(alertMessage, error.message);
-        } finally {
-            button.disabled = false;
-            button.textContent = "Validate Draft";
-        }
-    });
-    // INITIALIZE
-    showPanel(loginPanel);
-    if (initializeSupabase()) {
-        restoreSession();
-    }
-    console.log("HawarSawar frontend initialized.");
-})();
+      }
+    );
+
+    await loadDashboard();
+
+  } catch (error) {
+    showPanel("loginPanel");
+    message("loginMessage",
+      "Application error: " + error.message, "error");
+  }
+}
+
+startApplication();
+
 </script>
 </body>
 </html>
