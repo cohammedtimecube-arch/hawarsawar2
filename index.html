@@ -35,6 +35,7 @@ header {
   align-items:center;
   justify-content:space-between;
   gap:12px;
+  flex-wrap:wrap;
 }
 .brand { font-size:23px; font-weight:800; letter-spacing:1px; }
 .subtitle { font-size:12px; opacity:.85; margin-top:4px; }
@@ -102,6 +103,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
   line-height:1.5;
 }
 .top-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.audit-date { font-size:12px; color:var(--muted); }
 footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
 </style>
 </head>
@@ -111,7 +113,9 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
     <div>
       <div class="brand">HAWARSAWAR</div>
       <div class="subtitle" data-en="Internal Alert Coordination Platform"
-           data-ar="منصة تنسيق التنبيهات الداخلية">Internal Alert Coordination Platform</div>
+           data-ar="منصة تنسيق التنبيهات الداخلية">
+        Internal Alert Coordination Platform
+      </div>
     </div>
     <div class="top-actions">
       <button class="secondary" id="languageButton" type="button">العربية</button>
@@ -120,19 +124,24 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
   </div>
 </header>
 <main>
+<!-- LOGIN -->
 <section id="loginPanel" class="card">
-  <h2 data-en="Sign in" data-ar="تسجيل الدخول">Sign in</h2>
+  <h2>Sign in</h2>
   <form id="loginForm">
     <label for="loginEmail">Email</label>
     <input id="loginEmail" type="email" autocomplete="email" required>
     <label for="loginPassword">Password</label>
-    <input id="loginPassword" type="password" autocomplete="current-password" required>
+    <input id="loginPassword" type="password"
+           autocomplete="current-password" required>
     <button id="loginButton" type="submit">Sign in</button>
   </form>
   <p class="muted">Don't have an account?</p>
-  <button class="secondary" id="showRegister" type="button">Create account</button>
+  <button class="secondary" id="showRegister" type="button">
+    Create account
+  </button>
   <div id="loginMessage" class="message"></div>
 </section>
+<!-- REGISTRATION -->
 <section id="registerPanel" class="card hidden">
   <h2>Create account</h2>
   <form id="registerForm">
@@ -141,40 +150,56 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
     <label for="registerEmail">Email address</label>
     <input id="registerEmail" type="email" autocomplete="email" required>
     <label for="registerPassword">Password</label>
-    <input id="registerPassword" type="password" minlength="8"
-           autocomplete="new-password" required>
+    <input id="registerPassword" type="password"
+           minlength="8" autocomplete="new-password" required>
     <button id="registerButton" type="submit">Create account</button>
   </form>
-  <button class="secondary" id="backToLogin" type="button">Back to login</button>
+  <button class="secondary" id="backToLogin" type="button">
+    Back to login
+  </button>
   <div id="registerMessage" class="message"></div>
 </section>
+<!-- DASHBOARD -->
 <section id="dashboardPanel" class="hidden">
   <div class="card">
     <h2>HawarSawar Dashboard</h2>
     <p>Welcome, <strong id="userName">User</strong></p>
     <p class="muted" id="userEmail"></p>
-    <button id="refreshButton" class="secondary" type="button">Refresh records</button>
-    <button id="logoutButton" type="button">Sign out</button>
+    <button id="refreshButton" class="secondary" type="button">
+      Refresh records
+    </button>
+    <button id="logoutButton" type="button">
+      Sign out
+    </button>
     <div id="dashboardMessage" class="message"></div>
   </div>
+  <!-- PHONE NUMBERS -->
   <div class="card">
     <h2>🇶🇦 Personal Qatar Phone Numbers</h2>
-    <p class="muted">Manage phone numbers associated with your own account.</p>
+    <p class="muted">
+      Manage phone numbers associated with your own account.
+    </p>
     <form id="phoneForm">
       <label for="phoneNumber">Qatar phone number</label>
-      <input id="phoneNumber" type="tel" placeholder="+974XXXXXXXX" required>
-      <button id="addPhoneButton" type="submit">Add phone number</button>
+      <input id="phoneNumber" type="tel"
+             placeholder="+974XXXXXXXX" required>
+      <button id="addPhoneButton" type="submit">
+        Add phone number
+      </button>
     </form>
     <div id="phoneMessage" class="message"></div>
     <div id="phoneList"></div>
     <div class="notice">
-      Adding a number does not verify ownership. OTP verification has not
-      been implemented in this version.
+      Adding a number does not verify ownership.
+      OTP verification has not yet been implemented.
     </div>
   </div>
+  <!-- GOVERNMENT REVIEW -->
   <div class="card">
     <h2>Government Authority Review</h2>
-    <p class="muted">Internal tracking of the official authorisation process.</p>
+    <p class="muted">
+      Internal tracking of the official authorisation process.
+    </p>
     <label for="governmentStatus">Review status</label>
     <select id="governmentStatus">
       <option>Not requested</option>
@@ -186,15 +211,22 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
       <option>Rejected - recorded by user</option>
     </select>
     <label for="governmentReference">Reference number</label>
-    <input id="governmentReference" placeholder="Official reference, if available">
+    <input id="governmentReference"
+           placeholder="Official reference, if available">
     <label for="governmentNotes">Notes</label>
-    <textarea id="governmentNotes" placeholder="Internal notes"></textarea>
-    <button id="saveGovernment" type="button">Save government review</button>
+    <textarea id="governmentNotes"
+              placeholder="Internal notes"></textarea>
+    <button id="saveGovernment" type="button">
+      Save government review
+    </button>
     <div id="governmentMessage" class="message"></div>
   </div>
+  <!-- VODAFONE REVIEW -->
   <div class="card">
     <h2>Vodafone Qatar Integration Review</h2>
-    <p class="muted">Internal tracking of carrier integration readiness.</p>
+    <p class="muted">
+      Internal tracking of carrier integration readiness.
+    </p>
     <label for="vodafoneStatus">Integration status</label>
     <select id="vodafoneStatus">
       <option>Not requested</option>
@@ -207,17 +239,38 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
       <option>Rejected - recorded by user</option>
     </select>
     <label for="vodafoneReference">Reference number</label>
-    <input id="vodafoneReference" placeholder="Carrier reference, if available">
+    <input id="vodafoneReference"
+           placeholder="Carrier reference, if available">
     <label for="vodafoneNotes">Notes</label>
-    <textarea id="vodafoneNotes" placeholder="Internal integration notes"></textarea>
-    <button id="saveVodafone" type="button">Save Vodafone review</button>
+    <textarea id="vodafoneNotes"
+              placeholder="Internal integration notes"></textarea>
+    <button id="saveVodafone" type="button">
+      Save Vodafone review
+    </button>
     <div id="vodafoneMessage" class="message"></div>
   </div>
+  <!-- AUDIT HISTORY -->
+  <div class="card">
+    <h2>Audit History</h2>
+    <p class="muted">
+      Review status changes recorded by your account.
+    </p>
+    <button id="refreshAudit" class="secondary" type="button">
+      Refresh audit history
+    </button>
+    <div id="auditMessage" class="message"></div>
+    <div id="auditList"></div>
+    <div class="notice">
+      This is a user-account activity log. It is not a tamper-proof
+      or officially certified audit record.
+    </div>
+  </div>
+  <!-- READINESS -->
   <div class="card">
     <h2>Integration Readiness</h2>
     <div class="notice">
-      This checklist is for internal planning. It does not establish official
-      authorisation, carrier access, or permission to send public alerts.
+      This checklist is for internal planning. It does not establish
+      government authorisation or carrier access.
     </div>
     <ul>
       <li>Government authorisation process documented</li>
@@ -227,36 +280,43 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
       <li>Approved test environment available</li>
     </ul>
   </div>
+  <!-- EMERGENCY COORDINATION -->
   <div class="card">
     <h2>Emergency Alert Coordination</h2>
     <p>Internal preparation and coordination only.</p>
     <span class="status">Public transmission disabled</span>
     <div class="notice" style="margin-top:12px">
-      HawarSawar does not send government emergency broadcasts, Cell Broadcast
-      messages, or carrier alerts. Those capabilities require formal
-      government and telecom authorisation and an approved integration.
+      HawarSawar does not send government emergency broadcasts,
+      Cell Broadcast messages, or carrier alerts. Those capabilities
+      require formal government and telecom authorisation and
+      an approved integration.
     </div>
   </div>
 </section>
 </main>
-<footer>HawarSawar · Internal Coordination Prototype · Qatar</footer>
+<footer>
+  HawarSawar · Internal Coordination Prototype · Qatar
+</footer>
 <script>
 "use strict";
-/* ======================================
-   HAWARSAWAR CONFIGURATION
-====================================== */
-const PROJECT_URL = "https://hpoiqkjwljlfmcdxctge.supabase.co";
-const PUBLISHABLE_KEY = "sb_publishable_mc6bvUQ11fRcuCbmwRvmgg_mHjBA9g-";
-const SITE_URL = "https://hawarsawar2-1.onrender.com";
+/* =========================================
+   CONFIGURATION
+========================================= */
+const PROJECT_URL =
+  "https://hpoiqkjwljlfmcdxctge.supabase.co";
+const PUBLISHABLE_KEY =
+  "sb_publishable_mc6bvUQ11fRcuCbmwRvmgg_mHjBA9g-";
+const SITE_URL =
+  "https://hawarsawar2-1.onrender.com";
 const supabaseClient = window.supabase.createClient(
   PROJECT_URL,
   PUBLISHABLE_KEY
 );
 let currentUser = null;
 let language = "en";
-/* ======================================
+/* =========================================
    HELPERS
-====================================== */
+========================================= */
 function element(id) {
   return document.getElementById(id);
 }
@@ -275,29 +335,27 @@ function safeText(value) {
 }
 function normaliseQatarPhone(value) {
   let phone = value.replace(/[\s()-]/g, "");
-  if (/^\d{8}$/.test(phone)) phone = "+974" + phone;
-  if (/^974\d{8}$/.test(phone)) phone = "+" + phone;
+  if (/^\d{8}$/.test(phone)) {
+    phone = "+974" + phone;
+  }
+  if (/^974\d{8}$/.test(phone)) {
+    phone = "+" + phone;
+  }
   if (!/^\+974\d{8}$/.test(phone)) {
-    throw new Error("Enter a valid Qatar number: +974 followed by 8 digits.");
+    throw new Error(
+      "Enter a valid Qatar number: +974 followed by 8 digits."
+    );
   }
   return phone;
 }
-function escapeHtml(value) {
-  return safeText(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
-}
-/* ======================================
+/* =========================================
    LANGUAGE
-====================================== */
+========================================= */
 element("languageButton").addEventListener("click", () => {
   language = language === "en" ? "ar" : "en";
   document.documentElement.lang = language;
-  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+  document.documentElement.dir =
+    language === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-en][data-ar]").forEach(node => {
     if (node.children.length === 0) {
       node.textContent = node.dataset[language];
@@ -306,9 +364,9 @@ element("languageButton").addEventListener("click", () => {
   element("languageButton").textContent =
     language === "en" ? "العربية" : "English";
 });
-/* ======================================
-   LOGIN / REGISTRATION
-====================================== */
+/* =========================================
+   LOGIN
+========================================= */
 element("showRegister").addEventListener("click", () => {
   showPanel("registerPanel");
 });
@@ -321,10 +379,11 @@ element("loginForm").addEventListener("submit", async event => {
   button.disabled = true;
   showMessage("loginMessage", "Signing in...");
   try {
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-      email: element("loginEmail").value.trim(),
-      password: element("loginPassword").value
-    });
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email: element("loginEmail").value.trim(),
+        password: element("loginPassword").value
+      });
     if (error) throw error;
     currentUser = data.user;
     await loadDashboard();
@@ -334,6 +393,9 @@ element("loginForm").addEventListener("submit", async event => {
     button.disabled = false;
   }
 });
+/* =========================================
+   REGISTRATION
+========================================= */
 element("registerForm").addEventListener("submit", async event => {
   event.preventDefault();
   const button = element("registerButton");
@@ -343,14 +405,17 @@ element("registerForm").addEventListener("submit", async event => {
     const name = element("registerName").value.trim();
     const email = element("registerEmail").value.trim();
     const password = element("registerPassword").value;
-    const { data, error } = await supabaseClient.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: SITE_URL,
-        data: { full_name: name }
-      }
-    });
+    const { data, error } =
+      await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: SITE_URL,
+          data: {
+            full_name: name
+          }
+        }
+      });
     if (error) throw error;
     if (data.session) {
       currentUser = data.user;
@@ -368,6 +433,9 @@ element("registerForm").addEventListener("submit", async event => {
     button.disabled = false;
   }
 });
+/* =========================================
+   LOGOUT
+========================================= */
 element("logoutButton").addEventListener("click", async () => {
   const { error } = await supabaseClient.auth.signOut();
   if (error) {
@@ -377,11 +445,12 @@ element("logoutButton").addEventListener("click", async () => {
   currentUser = null;
   showPanel("loginPanel");
 });
-/* ======================================
+/* =========================================
    DASHBOARD
-====================================== */
+========================================= */
 async function loadDashboard() {
-  const { data, error } = await supabaseClient.auth.getSession();
+  const { data, error } =
+    await supabaseClient.auth.getSession();
   if (error) throw error;
   const session = data.session;
   if (!session) {
@@ -391,33 +460,44 @@ async function loadDashboard() {
   }
   currentUser = session.user;
   element("userName").textContent =
-    currentUser.user_metadata?.full_name || "HawarSawar User";
-  element("userEmail").textContent = currentUser.email || "";
+    currentUser.user_metadata?.full_name ||
+    "HawarSawar User";
+  element("userEmail").textContent =
+    currentUser.email || "";
   showPanel("dashboardPanel");
   await Promise.all([
     loadPhoneNumbers(),
     loadReview("government"),
-    loadReview("vodafone")
+    loadReview("vodafone"),
+    loadAuditHistory()
   ]);
 }
 element("refreshButton").addEventListener("click", async () => {
   try {
     await loadDashboard();
-    showMessage("dashboardMessage", "Records refreshed.", "success");
+    showMessage(
+      "dashboardMessage",
+      "Records refreshed.",
+      "success"
+    );
   } catch (error) {
-    showMessage("dashboardMessage", error.message, "error");
+    showMessage(
+      "dashboardMessage",
+      error.message,
+      "error"
+    );
   }
 });
-element("phoneForm").addEventListener("submit", addPhoneNumber);
 supabaseClient.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_OUT") {
     currentUser = null;
     showPanel("loginPanel");
   }
 });
-/* ======================================
-   PERSONAL PHONE NUMBERS
-====================================== */
+/* =========================================
+   PHONE NUMBER MANAGEMENT
+========================================= */
+element("phoneForm").addEventListener("submit", addPhoneNumber);
 async function loadPhoneNumbers() {
   if (!currentUser) return;
   const { data, error } = await supabaseClient
@@ -454,18 +534,18 @@ async function loadPhoneNumbers() {
       const primaryButton = document.createElement("button");
       primaryButton.type = "button";
       primaryButton.textContent = "Set primary";
-      primaryButton.addEventListener("click", () =>
-        setPrimaryPhone(phone.id)
-      );
+      primaryButton.addEventListener("click", () => {
+        setPrimaryPhone(phone.id);
+      });
       item.appendChild(primaryButton);
     }
     const removeButton = document.createElement("button");
     removeButton.type = "button";
     removeButton.className = "danger";
     removeButton.textContent = "Remove";
-    removeButton.addEventListener("click", () =>
-      removePhone(phone.id)
-    );
+    removeButton.addEventListener("click", () => {
+      removePhone(phone.id);
+    });
     item.appendChild(removeButton);
     list.appendChild(item);
   });
@@ -473,7 +553,9 @@ async function loadPhoneNumbers() {
 async function addPhoneNumber(event) {
   event.preventDefault();
   try {
-    const phone = normaliseQatarPhone(element("phoneNumber").value);
+    const phone = normaliseQatarPhone(
+      element("phoneNumber").value
+    );
     const { error } = await supabaseClient
       .from("user_phone_numbers")
       .insert({
@@ -483,10 +565,18 @@ async function addPhoneNumber(event) {
       });
     if (error) throw error;
     element("phoneNumber").value = "";
-    showMessage("phoneMessage", "Phone number added.", "success");
+    showMessage(
+      "phoneMessage",
+      "Phone number added.",
+      "success"
+    );
     await loadPhoneNumbers();
   } catch (error) {
-    showMessage("phoneMessage", error.message, "error");
+    showMessage(
+      "phoneMessage",
+      error.message,
+      "error"
+    );
   }
 }
 async function setPrimaryPhone(id) {
@@ -502,10 +592,18 @@ async function setPrimaryPhone(id) {
       .eq("id", id)
       .eq("user_id", currentUser.id);
     if (setError) throw setError;
-    showMessage("phoneMessage", "Primary number updated.", "success");
+    showMessage(
+      "phoneMessage",
+      "Primary number updated.",
+      "success"
+    );
     await loadPhoneNumbers();
   } catch (error) {
-    showMessage("phoneMessage", error.message, "error");
+    showMessage(
+      "phoneMessage",
+      error.message,
+      "error"
+    );
   }
 }
 async function removePhone(id) {
@@ -516,15 +614,23 @@ async function removePhone(id) {
       .eq("id", id)
       .eq("user_id", currentUser.id);
     if (error) throw error;
-    showMessage("phoneMessage", "Phone number removed.", "success");
+    showMessage(
+      "phoneMessage",
+      "Phone number removed.",
+      "success"
+    );
     await loadPhoneNumbers();
   } catch (error) {
-    showMessage("phoneMessage", error.message, "error");
+    showMessage(
+      "phoneMessage",
+      error.message,
+      "error"
+    );
   }
 }
-/* ======================================
-   GOVERNMENT / VODAFONE REVIEW STORAGE
-====================================== */
+/* =========================================
+   REVIEW CONFIGURATION
+========================================= */
 const reviewFields = {
   government: {
     status: "governmentStatus",
@@ -541,6 +647,9 @@ const reviewFields = {
     button: "saveVodafone"
   }
 };
+/* =========================================
+   LOAD REVIEW RECORDS
+========================================= */
 async function loadReview(type) {
   if (!currentUser) return;
   const fields = reviewFields[type];
@@ -554,10 +663,17 @@ async function loadReview(type) {
   if (error) throw error;
   if (data && data.length > 0) {
     const record = data[0];
-    element(fields.status).value = record.status || "Not requested";
-    element(fields.reference).value = record.reference_number || "";
-    element(fields.notes).value = record.notes || "";
-    showMessage(fields.message, "Saved review loaded.", "success");
+    element(fields.status).value =
+      record.status || "Not requested";
+    element(fields.reference).value =
+      record.reference_number || "";
+    element(fields.notes).value =
+      record.notes || "";
+    showMessage(
+      fields.message,
+      "Saved review loaded.",
+      "success"
+    );
   } else {
     element(fields.status).value = "Not requested";
     element(fields.reference).value = "";
@@ -565,27 +681,33 @@ async function loadReview(type) {
     showMessage(fields.message, "No saved review yet.");
   }
 }
+/* =========================================
+   SAVE REVIEW AND AUDIT HISTORY
+========================================= */
 async function saveReview(type) {
   const fields = reviewFields[type];
   const button = element(fields.button);
   button.disabled = true;
-  showMessage(fields.message, "Saving to Supabase...");
+  showMessage(fields.message, "Saving review...");
   try {
     if (!currentUser) {
       throw new Error("Please sign in first.");
     }
     const status = element(fields.status).value;
-    const reference = element(fields.reference).value.trim();
-    const notes = element(fields.notes).value.trim();
-    const { data: existing, error: findError } = await supabaseClient
-      .from("integration_reviews")
-      .select("id")
-      .eq("user_id", currentUser.id)
-      .eq("review_type", type)
-      .order("updated_at", { ascending: false })
-      .limit(1);
+    const reference =
+      element(fields.reference).value.trim();
+    const notes =
+      element(fields.notes).value.trim();
+    const { data: existing, error: findError } =
+      await supabaseClient
+        .from("integration_reviews")
+        .select("id,status")
+        .eq("user_id", currentUser.id)
+        .eq("review_type", type)
+        .order("updated_at", { ascending: false })
+        .limit(1);
     if (findError) throw findError;
-    let result;
+    const previous = existing?.[0] || null;
     const record = {
       user_id: currentUser.id,
       review_type: type,
@@ -594,11 +716,12 @@ async function saveReview(type) {
       notes: notes || null,
       updated_at: new Date().toISOString()
     };
-    if (existing && existing.length > 0) {
+    let result;
+    if (previous) {
       result = await supabaseClient
         .from("integration_reviews")
         .update(record)
-        .eq("id", existing[0].id)
+        .eq("id", previous.id)
         .eq("user_id", currentUser.id);
     } else {
       result = await supabaseClient
@@ -606,29 +729,114 @@ async function saveReview(type) {
         .insert(record);
     }
     if (result.error) throw result.error;
+    if (!previous || previous.status !== status) {
+      const { error: auditError } =
+        await supabaseClient
+          .from("review_audit_history")
+          .insert({
+            user_id: currentUser.id,
+            review_type: type,
+            previous_status: previous?.status || null,
+            new_status: status
+          });
+      if (auditError) {
+        throw new Error(
+          "Review saved, but audit entry failed: " +
+          auditError.message
+        );
+      }
+    }
     showMessage(
       fields.message,
-      "Review saved successfully to Supabase.",
+      "Review and status history saved.",
       "success"
     );
+    await loadAuditHistory();
   } catch (error) {
-    showMessage(fields.message, error.message, "error");
+    showMessage(
+      fields.message,
+      error.message,
+      "error"
+    );
   } finally {
     button.disabled = false;
   }
 }
-element("saveGovernment").addEventListener("click", () =>
-  saveReview("government")
-);
-element("saveVodafone").addEventListener("click", () =>
-  saveReview("vodafone")
-);
-/* ======================================
+element("saveGovernment").addEventListener("click", () => {
+  saveReview("government");
+});
+element("saveVodafone").addEventListener("click", () => {
+  saveReview("vodafone");
+});
+/* =========================================
+   AUDIT HISTORY
+========================================= */
+async function loadAuditHistory() {
+  if (!currentUser) return;
+  const list = element("auditList");
+  showMessage("auditMessage", "Loading history...");
+  const { data, error } = await supabaseClient
+    .from("review_audit_history")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("changed_at", { ascending: false })
+    .limit(100);
+  if (error) {
+    showMessage(
+      "auditMessage",
+      error.message,
+      "error"
+    );
+    return;
+  }
+  list.innerHTML = "";
+  if (!data || data.length === 0) {
+    showMessage(
+      "auditMessage",
+      "No status changes recorded yet."
+    );
+    return;
+  }
+  showMessage(
+    "auditMessage",
+    data.length + " history record(s) loaded.",
+    "success"
+  );
+  data.forEach(record => {
+    const item = document.createElement("div");
+    item.className = "item";
+    const heading = document.createElement("strong");
+    heading.textContent =
+      record.review_type === "government"
+        ? "Government Authority"
+        : "Vodafone Qatar";
+    item.appendChild(heading);
+    const change = document.createElement("p");
+    change.textContent =
+      (record.previous_status || "Initial record") +
+      " → " +
+      record.new_status;
+    item.appendChild(change);
+    const date = document.createElement("div");
+    date.className = "audit-date";
+    const parsedDate = new Date(record.changed_at);
+    date.textContent = isNaN(parsedDate.getTime())
+      ? "Date unavailable"
+      : parsedDate.toLocaleString();
+    item.appendChild(date);
+    list.appendChild(item);
+  });
+}
+element("refreshAudit").addEventListener("click", () => {
+  loadAuditHistory();
+});
+/* =========================================
    START APPLICATION
-====================================== */
+========================================= */
 async function startApplication() {
   try {
-    const { data, error } = await supabaseClient.auth.getSession();
+    const { data, error } =
+      await supabaseClient.auth.getSession();
     if (error) throw error;
     if (data.session) {
       currentUser = data.session.user;
@@ -638,7 +846,11 @@ async function startApplication() {
     }
   } catch (error) {
     showPanel("loginPanel");
-    showMessage("loginMessage", error.message, "error");
+    showMessage(
+      "loginMessage",
+      error.message,
+      "error"
+    );
   }
 }
 startApplication();
