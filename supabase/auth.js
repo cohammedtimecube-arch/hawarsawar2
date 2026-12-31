@@ -1,57 +1,107 @@
 "use strict";
 /* ==========================================
    HAWARSAWAR
-   SUPABASE AUTHENTICATION MODULE
+   SUPABASE AUTHENTICATION
    ========================================== */
 (() => {
-    const config = window.HawarSupabaseConfig;
-    if (!config || !config.isConfigured()) {
-        console.error("HawarSawar: Supabase configuration unavailable.");
-        window.HawarAuth = null;
-        return;
+    const PROJECT_URL =
+        "https://hpoiqkjwljlfmcdxctge.supabase.co";
+    const PUBLISHABLE_KEY =
+        "sb_publishable_mc6bvUQ11fRcuCbmwRvmgg_mHjBA9g-";
+    let supabaseClient = null;
+    function loadSupabase() {
+        return new Promise((resolve, reject) => {
+            if (window.supabase?.createClient) {
+                resolve();
+                return;
+            }
+            const existing = document.querySelector(
+                'script[data-hawar-supabase="true"]'
+            );
+            if (existing) {
+                existing.addEventListener("load", resolve, { once: true });
+                existing.addEventListener(
+                    "error",
+                    () => reject(new Error("Supabase library failed to load.")),
+                    { once: true }
+                );
+                return;
+            }
+            const script = document.createElement("script");
+            script.src =
+                "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+            script.dataset.hawarSupabase = "true";
+            script.onload = resolve;
+            script.onerror = () => {
+                reject(new Error("Could not load Supabase library."));
+            };
+            document.head.appendChild(script);
+        });
     }
-    if (!window.supabase || !window.supabase.createClient) {
-        console.error("HawarSawar: Supabase library unavailable.");
-        window.HawarAuth = null;
-        return;
+    async function initialize() {
+        try {
+            await loadSupabase();
+            supabaseClient = window.supabase.createClient(
+                PROJECT_URL,
+                PUBLISHABLE_KEY
+            );
+            console.log("HawarSawar: Supabase connected.");
+            return true;
+        } catch (error) {
+            console.error("Supabase initialization failed:", error);
+            return false;
+        }
     }
-    const client = window.supabase.createClient(
-        config.projectUrl,
-        config.publishableKey
-    );
     const HawarAuth = {
+        async ready() {
+            if (supabaseClient) return true;
+            return await initialize();
+        },
         async signUp(email, password, fullName) {
+            if (!await this.ready()) {
+                return {
+                    success: false,
+                    message: "Supabase could not initialize."
+                };
+            }
             try {
-                const { data, error } = await client.auth.signUp({
-                    email,
-                    password,
-                    options: {
-                        data: {
-                            full_name: fullName
+                const { data, error } =
+                    await supabaseClient.auth.signUp({
+                        email: email.trim(),
+                        password,
+                        options: {
+                            data: {
+                                full_name: fullName.trim()
+                            }
                         }
-                    }
-                });
+                    });
                 if (error) throw error;
                 return {
                     success: true,
                     data,
                     message: data.session
                         ? "Account created successfully."
-                        : "Registration received. Check your email to confirm your account."
+                        : "Registration submitted. Check your email for confirmation."
                 };
             } catch (error) {
-                console.error("Registration error:", error);
+                console.error("Sign-up error:", error);
                 return {
                     success: false,
-                    message: error.message || "Registration failed."
+                    message: error.message
                 };
             }
         },
         async signIn(email, password) {
+            if (!await this.ready()) {
+                return {
+                    success: false,
+                    message: "Supabase could not initialize."
+                };
+            }
             try {
                 const { data, error } =
-                    await client.auth.signInWithPassword({
-                        email,
+                    await supabaseClient.auth.signInWithPassword({
+                        email: email.trim(),
                         password
                     });
                 if (error) throw error;
@@ -64,48 +114,62 @@
                 console.error("Login error:", error);
                 return {
                     success: false,
-                    message: error.message || "Login failed."
+                    message: error.message
                 };
             }
         },
         async signOut() {
+            if (!await this.ready()) {
+                return {
+                    success: false,
+                    message: "Supabase could not initialize."
+                };
+            }
             try {
-                const { error } = await client.auth.signOut();
+                const { error } =
+                    await supabaseClient.auth.signOut();
                 if (error) throw error;
                 return {
                     success: true,
-                    message: "Logged out successfully."
+                    message: "Logged out."
                 };
             } catch (error) {
-                console.error("Logout error:", error);
                 return {
                     success: false,
-                    message: error.message || "Logout failed."
+                    message: error.message
                 };
             }
         },
         async getSession() {
+            if (!await this.ready()) {
+                return {
+                    success: false,
+                    session: null,
+                    message: "Supabase could not initialize."
+                };
+            }
             try {
                 const { data, error } =
-                    await client.auth.getSession();
+                    await supabaseClient.auth.getSession();
                 if (error) throw error;
                 return {
                     success: true,
                     session: data.session
                 };
             } catch (error) {
-                console.error("Session error:", error);
                 return {
                     success: false,
                     session: null,
-                    message: error.message || "Unable to check session."
+                    message: error.message
                 };
             }
         },
         getClient() {
-            return client;
+            return supabaseClient;
         }
     };
+    // Register the module immediately.
     window.HawarAuth = Object.freeze(HawarAuth);
-    console.log("HawarSawar authentication module loaded.");
+    // Initialize the connection.
+    initialize();
 })();
