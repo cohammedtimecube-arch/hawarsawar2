@@ -14,12 +14,19 @@ const rateLimit = require("express-rate-limit");
 const app = express();
 
 const PORT = process.env.PORT || 3000;
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "";
 
-const allowedOrigins = ALLOWED_ORIGIN
-    .split(",")
-    .map(origin => origin.trim())
-    .filter(Boolean);
+/* ==========================================
+   CORS CONFIGURATION
+   ========================================== */
+
+const allowedOrigins = [
+    "https://hawarsawar2-1.onrender.com",
+
+    ...String(process.env.ALLOWED_ORIGIN || "")
+        .split(",")
+        .map(origin => origin.trim())
+        .filter(Boolean)
+];
 
 /* ==========================================
    SECURITY AND MIDDLEWARE
@@ -31,6 +38,8 @@ app.use(helmet());
 
 app.use(cors({
     origin(origin, callback) {
+        // Allow requests without an Origin header,
+        // such as direct health checks.
         if (!origin) {
             return callback(null, true);
         }
@@ -226,5 +235,6 @@ app.listen(PORT, "0.0.0.0", () => {
     console.log("--------------------------------");
     console.log("Port:", PORT);
     console.log("Environment:", process.env.NODE_ENV || "development");
+    console.log("Allowed frontend origins:", allowedOrigins);
     console.log("Server started successfully.");
 });
