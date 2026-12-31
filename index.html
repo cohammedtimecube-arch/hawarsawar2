@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,1104 +5,643 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#681c38">
 <title>HawarSawar | Alert Coordination</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root {
   --burgundy:#681c38;
-  --dark:#35101f;
-  --gold:#c8a45d;
-  --bg:#f5f3f4;
-  --white:#fff;
-  --text:#242124;
-  --muted:#777078;
-  --border:#e8e1e5;
-  --green:#18794e;
-  --red:#b42318;
+  --dark:#421124;
+  --gold:#c9a45c;
+  --bg:#f5f5f7;
+  --text:#25232a;
+  --muted:#777;
+  --border:#e4e0e3;
 }
-* {box-sizing:border-box}
+* { box-sizing:border-box; }
 body {
   margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
   background:var(--bg);
   color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
 }
 header {
-  background:linear-gradient(120deg,var(--dark),var(--burgundy));
+  background:var(--burgundy);
   color:white;
   padding:20px;
-  border-bottom:4px solid var(--gold);
 }
 .header-inner {
-  max-width:1100px;
+  max-width:1050px;
   margin:auto;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:15px;
-  flex-wrap:wrap;
+  gap:12px;
 }
-.brand {font-size:25px;font-weight:900;letter-spacing:2px}
-.subtitle {color:#eadde3;font-size:13px;margin-top:4px}
-button {
-  border:0;
-  border-radius:9px;
-  padding:12px 16px;
-  background:var(--burgundy);
-  color:white;
-  font-weight:700;
-  cursor:pointer;
-}
-button:hover {opacity:.9}
-button:disabled {opacity:.45;cursor:not-allowed}
-button.secondary {background:#eee8ec;color:var(--burgundy)}
-button.danger {background:#a52b36}
-button.gold {background:var(--gold);color:#281b0b}
-main {max-width:1100px;margin:25px auto;padding:0 16px 45px}
+.brand { font-size:23px; font-weight:800; letter-spacing:1px; }
+.subtitle { font-size:12px; opacity:.85; margin-top:4px; }
+main { max-width:1050px; margin:25px auto; padding:0 15px 40px; }
 .card {
   background:white;
   border:1px solid var(--border);
   border-radius:15px;
-  padding:21px;
+  padding:20px;
   margin-bottom:18px;
-  box-shadow:0 3px 14px #35101f08;
+  box-shadow:0 3px 14px rgba(0,0,0,.035);
 }
-.card h2 {margin:0 0 15px;color:var(--burgundy);font-size:19px}
-h3 {font-size:15px;margin:18px 0 9px}
-p {line-height:1.55}
-.small {font-size:12px;color:var(--muted)}
-.muted {color:var(--muted)}
+h2 { margin-top:0; color:var(--burgundy); font-size:20px; }
+h3 { color:var(--dark); font-size:16px; }
+p { line-height:1.5; }
+label { display:block; font-weight:600; margin:12px 0 6px; }
 input,textarea,select {
   width:100%;
-  border:1px solid #d9d1d6;
-  border-radius:9px;
   padding:12px;
-  margin:6px 0 13px;
+  border:1px solid #d8d3d7;
+  border-radius:9px;
   font:inherit;
   background:white;
 }
-textarea {min-height:95px;resize:vertical}
-label {font-size:13px;font-weight:700}
-.form-row {display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.actions {display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
-.hidden {display:none!important}
-.message {font-size:13px;margin-top:10px;min-height:18px}
-.success {color:var(--green)}
-.error {color:var(--red)}
-.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.stat {
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:16px;
-  background:#fff;
+textarea { min-height:90px; resize:vertical; }
+button {
+  border:0;
+  background:var(--burgundy);
+  color:white;
+  padding:11px 16px;
+  border-radius:9px;
+  font-weight:650;
+  cursor:pointer;
+  margin:8px 5px 0 0;
 }
-.stat strong {display:block;color:var(--burgundy);font-size:20px;margin-bottom:5px}
-.status {
-  display:inline-block;
-  border-radius:30px;
-  padding:5px 10px;
-  background:#f3edf0;
-  color:var(--burgundy);
-  font-size:12px;
-  font-weight:800;
-}
-.status.pending {background:#fff4d8;color:#805500}
-.status.good {background:#e6f5ed;color:#176b43}
-.status.blocked {background:#fce9e8;color:#a32620}
-.phone-item,.draft-item {
+button.secondary { background:#eee9ec; color:var(--dark); }
+button.danger { background:#a52b36; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+.hidden { display:none !important; }
+.message { margin-top:12px; font-size:14px; white-space:pre-wrap; }
+.success { color:#187447; }
+.error { color:#b32635; }
+.muted { color:var(--muted); font-size:13px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+.item {
+  padding:12px;
   border:1px solid var(--border);
   border-radius:10px;
-  padding:12px;
   margin:9px 0;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
+  overflow-wrap:anywhere;
 }
-.phone-actions {display:flex;gap:6px;flex-wrap:wrap}
-.phone-actions button {padding:8px 10px;font-size:12px}
+.status {
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:20px;
+  background:#f0edf0;
+  font-size:12px;
+}
 .notice {
   border-left:4px solid var(--gold);
-  background:#fff9eb;
-  padding:13px;
-  border-radius:7px;
+  background:#faf7f0;
+  padding:12px;
+  border-radius:6px;
   font-size:13px;
   line-height:1.5;
 }
-.warning {
-  border-left:4px solid var(--red);
-  background:#fff1f0;
-  padding:13px;
-  border-radius:7px;
-  font-size:13px;
-  line-height:1.5;
-}
-.checkline {
-  display:flex;
-  gap:10px;
-  align-items:flex-start;
-  margin:12px 0;
-  font-size:14px;
-  font-weight:500;
-}
-.checkline input {width:auto;margin:3px 0}
-footer {text-align:center;color:var(--muted);font-size:12px;padding:20px}
-[dir="rtl"] {text-align:right}
-[dir="rtl"] .notice,[dir="rtl"] .warning {
-  border-left:0;border-right:4px solid var(--gold)
-}
-[dir="rtl"] .warning {border-right-color:var(--red)}
-@media(max-width:650px) {
-  .grid,.form-row {grid-template-columns:1fr}
-  main {margin-top:15px}
-  .card {padding:16px}
-}
+.top-actions { display:flex; flex-wrap:wrap; gap:6px; }
+footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
 </style>
 </head>
-
 <body>
-
 <header>
   <div class="header-inner">
     <div>
-      <div class="brand">HAWARSAWAR 🇶🇦</div>
+      <div class="brand">HAWARSAWAR</div>
       <div class="subtitle" data-en="Internal Alert Coordination Platform"
-        data-ar="منصة التنسيق الداخلي للتنبيهات">
-        Internal Alert Coordination Platform
-      </div>
+           data-ar="منصة تنسيق التنبيهات الداخلية">Internal Alert Coordination Platform</div>
     </div>
-    <button class="gold" id="languageButton" type="button">العربية</button>
+    <div class="top-actions">
+      <button class="secondary" id="languageButton" type="button">العربية</button>
+      <span>🇶🇦 QATAR</span>
+    </div>
   </div>
 </header>
-
 <main>
-
-<!-- LOGIN -->
 <section id="loginPanel" class="card">
   <h2 data-en="Sign in" data-ar="تسجيل الدخول">Sign in</h2>
   <form id="loginForm">
-    <label data-en="Email address" data-ar="البريد الإلكتروني">Email address</label>
+    <label for="loginEmail">Email</label>
     <input id="loginEmail" type="email" autocomplete="email" required>
-
-    <label data-en="Password" data-ar="كلمة المرور">Password</label>
+    <label for="loginPassword">Password</label>
     <input id="loginPassword" type="password" autocomplete="current-password" required>
-
     <button id="loginButton" type="submit">Sign in</button>
   </form>
+  <p class="muted">Don't have an account?</p>
+  <button class="secondary" id="showRegister" type="button">Create account</button>
   <div id="loginMessage" class="message"></div>
-  <p class="small">
-    <span data-en="No account?" data-ar="ليس لديك حساب؟">No account?</span>
-    <button type="button" class="secondary" id="showRegister"
-      data-en="Create account" data-ar="إنشاء حساب">Create account</button>
-  </p>
 </section>
-
-<!-- REGISTRATION -->
 <section id="registerPanel" class="card hidden">
-  <h2 data-en="Create an account" data-ar="إنشاء حساب">Create an account</h2>
+  <h2>Create account</h2>
   <form id="registerForm">
-    <label data-en="Full name" data-ar="الاسم الكامل">Full name</label>
-    <input id="registerName" type="text" autocomplete="name" required>
-
-    <label data-en="Email address" data-ar="البريد الإلكتروني">Email address</label>
+    <label for="registerName">Full name</label>
+    <input id="registerName" autocomplete="name" required>
+    <label for="registerEmail">Email address</label>
     <input id="registerEmail" type="email" autocomplete="email" required>
-
-    <label data-en="Password" data-ar="كلمة المرور">Password</label>
+    <label for="registerPassword">Password</label>
     <input id="registerPassword" type="password" minlength="8"
-      autocomplete="new-password" required>
-
-    <button id="registerButton" type="submit"
-      data-en="Create account" data-ar="إنشاء حساب">Create account</button>
+           autocomplete="new-password" required>
+    <button id="registerButton" type="submit">Create account</button>
   </form>
+  <button class="secondary" id="backToLogin" type="button">Back to login</button>
   <div id="registerMessage" class="message"></div>
-  <button id="backToLogin" class="secondary" type="button"
-    data-en="Back to login" data-ar="العودة لتسجيل الدخول">Back to login</button>
 </section>
-
-<!-- DASHBOARD -->
 <section id="dashboardPanel" class="hidden">
-
   <div class="card">
-    <div class="actions" style="justify-content:space-between;align-items:center">
-      <div>
-        <h2 data-en="HawarSawar Dashboard" data-ar="لوحة تحكم حوارسوار">
-          HawarSawar Dashboard
-        </h2>
-        <div class="small" id="userEmail"></div>
-        <div id="userName"></div>
-      </div>
-      <div class="actions">
-        <button id="refreshButton" class="secondary" type="button"
-          data-en="Refresh" data-ar="تحديث">Refresh</button>
-        <button id="logoutButton" class="danger" type="button"
-          data-en="Sign out" data-ar="تسجيل الخروج">Sign out</button>
-      </div>
-    </div>
+    <h2>HawarSawar Dashboard</h2>
+    <p>Welcome, <strong id="userName">User</strong></p>
+    <p class="muted" id="userEmail"></p>
+    <button id="refreshButton" class="secondary" type="button">Refresh records</button>
+    <button id="logoutButton" type="button">Sign out</button>
     <div id="dashboardMessage" class="message"></div>
   </div>
-
-  <div class="grid">
-    <div class="stat">
-      <strong>INTERNAL</strong>
-      <span data-en="Project operating mode" data-ar="وضع تشغيل المشروع">
-        Project operating mode
-      </span>
-    </div>
-    <div class="stat">
-      <strong>NOT APPROVED</strong>
-      <span data-en="Public alert authorisation" data-ar="تصريح التنبيهات العامة">
-        Public alert authorisation
-      </span>
-    </div>
-    <div class="stat">
-      <strong>iOS + Android</strong>
-      <span data-en="Dashboard interface" data-ar="واجهة لوحة التحكم">
-        Dashboard interface
-      </span>
-    </div>
-    <div class="stat">
-      <strong>OFF</strong>
-      <span data-en="Public transmission" data-ar="الإرسال العام">
-        Public transmission
-      </span>
-    </div>
-  </div>
-
-  <!-- GOVERNMENT AUTHORITY MODULE -->
-  <section class="card" id="governmentModule">
-    <h2 data-en="🏛️ Government Authority" data-ar="🏛️ الجهة الحكومية">
-      🏛️ Government Authority
-    </h2>
-    <p data-en="Track the official government approval process for HawarSawar."
-      data-ar="متابعة عملية الموافقة الحكومية الرسمية لمشروع حوارسوار.">
-      Track the official government approval process for HawarSawar.
-    </p>
-
-    <label data-en="Approval status" data-ar="حالة الموافقة">Approval status</label>
-    <select id="governmentStatus">
-      <option value="Not requested">Not requested</option>
-      <option value="Request prepared">Request prepared</option>
-      <option value="Under review">Under review</option>
-      <option value="Approved">Approved — evidence required</option>
-      <option value="Rejected">Rejected</option>
-    </select>
-
-    <label data-en="Official reference number"
-      data-ar="رقم المرجع الرسمي">Official reference number</label>
-    <input id="governmentReference" maxlength="100"
-      placeholder="Enter reference if provided">
-
-    <label data-en="Review notes" data-ar="ملاحظات المراجعة">Review notes</label>
-    <textarea id="governmentNotes" maxlength="2000"
-      placeholder="Non-confidential project review notes"></textarea>
-
-    <button type="button" id="saveGovernment"
-      data-en="Save government review" data-ar="حفظ مراجعة الجهة الحكومية">
-      Save government review
-    </button>
-    <div id="governmentResult" class="message"></div>
-  </section>
-
-  <!-- VODAFONE QATAR MODULE -->
-  <section class="card" id="vodafoneModule">
-    <h2 data-en="📡 Vodafone Qatar Integration"
-      data-ar="📡 تكامل فودافون قطر">
-      📡 Vodafone Qatar Integration
-    </h2>
-    <p data-en="Track official carrier partnership and technical integration progress."
-      data-ar="متابعة تقدم الشراكة الرسمية مع مشغل الاتصالات والتكامل التقني.">
-      Track official carrier partnership and technical integration progress.
-    </p>
-
-    <label data-en="Integration status" data-ar="حالة التكامل">
-      Integration status
-    </label>
-    <select id="vodafoneStatus">
-      <option value="Not requested">Not requested</option>
-      <option value="Contact prepared">Contact request prepared</option>
-      <option value="Under review">Under review</option>
-      <option value="API documentation received">API documentation received</option>
-      <option value="Sandbox testing authorised">Sandbox testing authorised</option>
-      <option value="Approved">Approved — evidence required</option>
-    </select>
-
-    <label data-en="Official request reference"
-      data-ar="مرجع الطلب الرسمي">Official request reference</label>
-    <input id="vodafoneReference" maxlength="100"
-      placeholder="Enter reference if provided">
-
-    <label data-en="Integration notes" data-ar="ملاحظات التكامل">
-      Integration notes
-    </label>
-    <textarea id="vodafoneNotes" maxlength="2000"
-      placeholder="Non-confidential integration notes"></textarea>
-
-    <button type="button" id="saveVodafone"
-      data-en="Save Vodafone review" data-ar="حفظ مراجعة فودافون">
-      Save Vodafone review
-    </button>
-    <div id="vodafoneResult" class="message"></div>
-  </section>
-
-  <div class="notice">
-    <strong data-en="Important:" data-ar="مهم:">Important:</strong>
-    <span data-en="These two forms are local session tracking tools. They do not contact the government or Vodafone, submit applications, or grant approval."
-      data-ar="هذان النموذجان مخصصان لمتابعة المعلومات محلياً خلال الجلسة. ولا يتصلان بالحكومة أو فودافون ولا يقدمان طلبات أو يمنحان الموافقة.">
-      These two forms are local session tracking tools. They do not contact the government or Vodafone, submit applications, or grant approval.
-    </span>
-  </div>
-
-  <!-- PERSONAL PHONE NUMBERS -->
-  <section class="card">
-    <h2 data-en="My Qatar phone numbers" data-ar="أرقام هواتفي في قطر">
-      My Qatar phone numbers
-    </h2>
-    <p class="small"
-      data-en="Manage numbers associated with your own account. Adding a number does not verify ownership or activate SMS alerts."
-      data-ar="إدارة الأرقام المرتبطة بحسابك. إضافة رقم لا تثبت ملكيته ولا تفعّل تنبيهات الرسائل النصية.">
-      Manage numbers associated with your own account. Adding a number does not verify ownership or activate SMS alerts.
-    </p>
-
+  <div class="card">
+    <h2>🇶🇦 Personal Qatar Phone Numbers</h2>
+    <p class="muted">Manage phone numbers associated with your own account.</p>
     <form id="phoneForm">
-      <label data-en="Qatar mobile number" data-ar="رقم الهاتف القطري">
-        Qatar mobile number
-      </label>
-      <input id="phoneNumber" type="tel" placeholder="+974XXXXXXXX"
-        autocomplete="tel" required>
-      <button id="addPhoneButton" type="submit"
-        data-en="Add number" data-ar="إضافة الرقم">Add number</button>
+      <label for="phoneNumber">Qatar phone number</label>
+      <input id="phoneNumber" type="tel" placeholder="+974XXXXXXXX" required>
+      <button id="addPhoneButton" type="submit">Add phone number</button>
     </form>
     <div id="phoneMessage" class="message"></div>
     <div id="phoneList"></div>
-  </section>
-
-  <!-- ORGANISATION CONTACT DIRECTORY -->
-  <section class="card">
-    <h2 data-en="Organisation contact directory"
-      data-ar="دليل جهات اتصال المؤسسات">
-      Organisation contact directory
-    </h2>
-    <p data-en="The shared organisation directory is reserved for an authorised administrator. It is not enabled in this prototype."
-      data-ar="دليل جهات اتصال المؤسسات المشترك مخصص لمسؤول مخوّل. هذه الميزة غير مفعّلة في هذا النموذج.">
-      The shared organisation directory is reserved for an authorised administrator. It is not enabled in this prototype.
-    </p>
-    <span class="status pending"
-      data-en="Administrator access not configured"
-      data-ar="لم يتم إعداد صلاحيات المسؤول">
-      Administrator access not configured
-    </span>
-  </section>
-
-  <!-- INTERNAL DRAFTS -->
-  <section class="card">
-    <h2 data-en="Internal alert draft workspace"
-      data-ar="مساحة إعداد مسودات التنبيهات الداخلية">
-      Internal alert draft workspace
-    </h2>
-
-    <label data-en="Draft title" data-ar="عنوان المسودة">Draft title</label>
-    <input id="draftTitle" maxlength="100"
-      placeholder="Example: Internal safety notice">
-
-    <label data-en="Draft message" data-ar="نص المسودة">Draft message</label>
-    <textarea id="draftMessage" maxlength="2000"
-      placeholder="Write an internal draft for review..."></textarea>
-
-    <div class="actions">
-      <button id="saveDraftButton" type="button"
-        data-en="Save local draft" data-ar="حفظ المسودة محلياً">
-        Save local draft
-      </button>
-      <button id="clearDraftButton" class="secondary" type="button"
-        data-en="Clear fields" data-ar="مسح الحقول">Clear fields</button>
+    <div class="notice">
+      Adding a number does not verify ownership. OTP verification has not
+      been implemented in this version.
     </div>
-
-    <div id="draftStatus" class="message"></div>
-    <div id="draftList"></div>
-
-    <p class="small"
-      data-en="Drafts are kept temporarily in this browser session only. They are not sent to anyone."
-      data-ar="يتم الاحتفاظ بالمسودات مؤقتاً في جلسة المتصفح الحالية فقط. ولا يتم إرسالها إلى أي جهة.">
-      Drafts are kept temporarily in this browser session only. They are not sent to anyone.
-    </p>
-  </section>
-
-  <!-- PROJECT CHECKLIST -->
-  <section class="card">
-    <h2 data-en="Project readiness checklist"
-      data-ar="قائمة جاهزية المشروع">Project readiness checklist</h2>
-
-    <label class="checkline">
-      <input type="checkbox">
-      <span data-en="Government authorisation received and verified"
-        data-ar="استلام الموافقة الحكومية والتحقق منها">
-        Government authorisation received and verified
-      </span>
-    </label>
-
-    <label class="checkline">
-      <input type="checkbox">
-      <span data-en="Official telecom integration agreement"
-        data-ar="اتفاقية التكامل الرسمية مع شركة الاتصالات">
-        Official telecom integration agreement
-      </span>
-    </label>
-
-    <label class="checkline">
-      <input type="checkbox">
-      <span data-en="Approved API documentation and credentials"
-        data-ar="وثائق API وبيانات الاعتماد المعتمدة">
-        Approved API documentation and credentials
-      </span>
-    </label>
-
-    <label class="checkline">
-      <input type="checkbox">
-      <span data-en="Server-side authentication and role permissions reviewed"
-        data-ar="مراجعة مصادقة الخادم وصلاحيات الأدوار">
-        Server-side authentication and role permissions reviewed
-      </span>
-    </label>
-
-    <label class="checkline">
-      <input type="checkbox">
-      <span data-en="Privacy and security assessment completed"
-        data-ar="إكمال تقييم الخصوصية والأمان">
-        Privacy and security assessment completed
-      </span>
-    </label>
-
-    <p class="small"
-      data-en="This checklist is for project tracking only. Checking an item does not grant approval or prove compliance."
-      data-ar="هذه القائمة لمتابعة المشروع فقط. تحديد أي عنصر لا يمنح موافقة ولا يثبت الامتثال.">
-      This checklist is for project tracking only. Checking an item does not grant approval or prove compliance.
-    </p>
-  </section>
-
-  <!-- PUBLIC TRANSMISSION -->
-  <section class="card">
-    <h2 data-en="Public emergency transmission"
-      data-ar="إرسال تنبيهات الطوارئ العامة">
-      Public emergency transmission
-    </h2>
-    <div class="warning">
-      <strong data-en="Disabled" data-ar="معطّل">Disabled</strong>
-      <p data-en="This prototype cannot send public emergency alerts, trigger government phone warnings, or broadcast messages through Vodafone Qatar. No transmission function is provided."
-        data-ar="لا يستطيع هذا النموذج إرسال تنبيهات طوارئ عامة أو تشغيل تحذيرات حكومية على الهواتف أو بث الرسائل عبر فودافون قطر. لا توجد وظيفة إرسال مفعّلة.">
-        This prototype cannot send public emergency alerts, trigger government phone warnings, or broadcast messages through Vodafone Qatar. No transmission function is provided.
-      </p>
+  </div>
+  <div class="card">
+    <h2>Government Authority Review</h2>
+    <p class="muted">Internal tracking of the official authorisation process.</p>
+    <label for="governmentStatus">Review status</label>
+    <select id="governmentStatus">
+      <option>Not requested</option>
+      <option>Preparation</option>
+      <option>Request submitted</option>
+      <option>Under review</option>
+      <option>More information required</option>
+      <option>Approved - recorded by user</option>
+      <option>Rejected - recorded by user</option>
+    </select>
+    <label for="governmentReference">Reference number</label>
+    <input id="governmentReference" placeholder="Official reference, if available">
+    <label for="governmentNotes">Notes</label>
+    <textarea id="governmentNotes" placeholder="Internal notes"></textarea>
+    <button id="saveGovernment" type="button">Save government review</button>
+    <div id="governmentMessage" class="message"></div>
+  </div>
+  <div class="card">
+    <h2>Vodafone Qatar Integration Review</h2>
+    <p class="muted">Internal tracking of carrier integration readiness.</p>
+    <label for="vodafoneStatus">Integration status</label>
+    <select id="vodafoneStatus">
+      <option>Not requested</option>
+      <option>Preparation</option>
+      <option>Contact initiated</option>
+      <option>Under review</option>
+      <option>API documentation pending</option>
+      <option>API access pending</option>
+      <option>Approved - recorded by user</option>
+      <option>Rejected - recorded by user</option>
+    </select>
+    <label for="vodafoneReference">Reference number</label>
+    <input id="vodafoneReference" placeholder="Carrier reference, if available">
+    <label for="vodafoneNotes">Notes</label>
+    <textarea id="vodafoneNotes" placeholder="Internal integration notes"></textarea>
+    <button id="saveVodafone" type="button">Save Vodafone review</button>
+    <div id="vodafoneMessage" class="message"></div>
+  </div>
+  <div class="card">
+    <h2>Integration Readiness</h2>
+    <div class="notice">
+      This checklist is for internal planning. It does not establish official
+      authorisation, carrier access, or permission to send public alerts.
     </div>
-    <button type="button" disabled style="margin-top:14px"
-      data-en="Public transmission unavailable"
-      data-ar="الإرسال العام غير متاح">
-      Public transmission unavailable
-    </button>
-  </section>
-
+    <ul>
+      <li>Government authorisation process documented</li>
+      <li>Carrier integration request documented</li>
+      <li>Official API documentation obtained</li>
+      <li>Security review completed by authorised personnel</li>
+      <li>Approved test environment available</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Emergency Alert Coordination</h2>
+    <p>Internal preparation and coordination only.</p>
+    <span class="status">Public transmission disabled</span>
+    <div class="notice" style="margin-top:12px">
+      HawarSawar does not send government emergency broadcasts, Cell Broadcast
+      messages, or carrier alerts. Those capabilities require formal
+      government and telecom authorisation and an approved integration.
+    </div>
+  </div>
 </section>
 </main>
-
-<footer>
-  HAWARSAWAR · QATAR · INTERNAL COORDINATION PROTOTYPE
-</footer>
-
+<footer>HawarSawar · Internal Coordination Prototype · Qatar</footer>
 <script>
 "use strict";
-
-/* ==========================================
+/* ======================================
    HAWARSAWAR CONFIGURATION
-   ========================================== */
-
-const PROJECT_URL =
-  "https://hpoiqkjwljlfmcdxctge.supabase.co";
-
-const PUBLISHABLE_KEY =
-  "sb_publishable_mc6bvUQ11fRcuCbmwRvmgg_mHjBA9g-";
-
-const SITE_URL =
-  "https://hawarsawar2-1.onrender.com";
-
-let db = null;
+====================================== */
+const PROJECT_URL = "https://hpoiqkjwljlfmcdxctge.supabase.co";
+const PUBLISHABLE_KEY = "sb_publishable_mc6bvUQ11fRcuCbmwRvmgg_mHjBA9g-";
+const SITE_URL = "https://hawarsawar2-1.onrender.com";
+const supabaseClient = window.supabase.createClient(
+  PROJECT_URL,
+  PUBLISHABLE_KEY
+);
 let currentUser = null;
-let currentLanguage = "en";
-let drafts = [];
-
-/* ==========================================
+let language = "en";
+/* ======================================
    HELPERS
-   ========================================== */
-
-const $ = id => document.getElementById(id);
-
+====================================== */
+function element(id) {
+  return document.getElementById(id);
+}
+function showMessage(id, message, type = "") {
+  const target = element(id);
+  target.textContent = message;
+  target.className = "message " + type;
+}
 function showPanel(panelId) {
-  ["loginPanel","registerPanel","dashboardPanel"].forEach(id => {
-    $(id).classList.toggle("hidden", id !== panelId);
+  ["loginPanel", "registerPanel", "dashboardPanel"].forEach(id => {
+    element(id).classList.toggle("hidden", id !== panelId);
   });
 }
-
-function setMessage(id, message, type = "") {
-  const element = $(id);
-  element.textContent = message;
-  element.className = "message " + type;
+function safeText(value) {
+  return String(value ?? "");
 }
-
-function translated(en, ar) {
-  return currentLanguage === "ar" ? ar : en;
+function normaliseQatarPhone(value) {
+  let phone = value.replace(/[\s()-]/g, "");
+  if (/^\d{8}$/.test(phone)) phone = "+974" + phone;
+  if (/^974\d{8}$/.test(phone)) phone = "+" + phone;
+  if (!/^\+974\d{8}$/.test(phone)) {
+    throw new Error("Enter a valid Qatar number: +974 followed by 8 digits.");
+  }
+  return phone;
 }
-
-/* ==========================================
+function escapeHtml(value) {
+  return safeText(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+/* ======================================
    LANGUAGE
-   ========================================== */
-
-function setLanguage(language) {
-  currentLanguage = language;
+====================================== */
+element("languageButton").addEventListener("click", () => {
+  language = language === "en" ? "ar" : "en";
   document.documentElement.lang = language;
-  document.documentElement.dir =
-    language === "ar" ? "rtl" : "ltr";
-
-  document.querySelectorAll("[data-en][data-ar]").forEach(element => {
-    if (element.children.length === 0) {
-      element.textContent =
-        language === "ar"
-          ? element.dataset.ar
-          : element.dataset.en;
+  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-en][data-ar]").forEach(node => {
+    if (node.children.length === 0) {
+      node.textContent = node.dataset[language];
     }
   });
-
-  $("languageButton").textContent =
-    language === "ar" ? "English" : "العربية";
-}
-
-$("languageButton").addEventListener("click", () => {
-  setLanguage(currentLanguage === "en" ? "ar" : "en");
+  element("languageButton").textContent =
+    language === "en" ? "العربية" : "English";
 });
-
-/* ==========================================
-   SUPABASE
-   ========================================== */
-
-function initialiseSupabase() {
-  if (!window.supabase || !window.supabase.createClient) {
-    setMessage(
-      "loginMessage",
-      "Supabase library failed to load. Check your internet connection.",
-      "error"
-    );
-    return false;
-  }
-
-  db = window.supabase.createClient(
-    PROJECT_URL,
-    PUBLISHABLE_KEY
-  );
-
-  return true;
-}
-
-/* ==========================================
-   LOGIN AND REGISTRATION NAVIGATION
-   ========================================== */
-
-$("showRegister").addEventListener("click", () => {
-  setMessage("registerMessage", "");
+/* ======================================
+   LOGIN / REGISTRATION
+====================================== */
+element("showRegister").addEventListener("click", () => {
   showPanel("registerPanel");
 });
-
-$("backToLogin").addEventListener("click", () => {
-  setMessage("loginMessage", "");
+element("backToLogin").addEventListener("click", () => {
   showPanel("loginPanel");
 });
-
-/* ==========================================
-   REGISTER
-   ========================================== */
-
-$("registerForm").addEventListener("submit", async event => {
+element("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
-  if (!db) return;
-
-  const name = $("registerName").value.trim();
-  const email = $("registerEmail").value.trim();
-  const password = $("registerPassword").value;
-
-  if (!name || !email || password.length < 8) {
-    setMessage(
-      "registerMessage",
-      "Enter your name, a valid email and a password of at least 8 characters.",
-      "error"
-    );
-    return;
-  }
-
-  const button = $("registerButton");
+  const button = element("loginButton");
   button.disabled = true;
-
+  showMessage("loginMessage", "Signing in...");
   try {
-    const { data, error } = await db.auth.signUp({
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: element("loginEmail").value.trim(),
+      password: element("loginPassword").value
+    });
+    if (error) throw error;
+    currentUser = data.user;
+    await loadDashboard();
+  } catch (error) {
+    showMessage("loginMessage", error.message, "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+element("registerForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = element("registerButton");
+  button.disabled = true;
+  showMessage("registerMessage", "Creating account...");
+  try {
+    const name = element("registerName").value.trim();
+    const email = element("registerEmail").value.trim();
+    const password = element("registerPassword").value;
+    const { data, error } = await supabaseClient.auth.signUp({
       email,
       password,
       options: {
-        data: { full_name: name },
-        emailRedirectTo: SITE_URL
+        emailRedirectTo: SITE_URL,
+        data: { full_name: name }
       }
     });
-
     if (error) throw error;
-
     if (data.session) {
       currentUser = data.user;
       await loadDashboard();
     } else {
-      setMessage(
+      showMessage(
         "registerMessage",
-        "Registration submitted. Check your email to confirm your account, then return here to sign in.",
+        "Account created. Check your email to confirm your address.",
         "success"
       );
     }
   } catch (error) {
-    setMessage("registerMessage", error.message, "error");
+    showMessage("registerMessage", error.message, "error");
   } finally {
     button.disabled = false;
   }
 });
-
-/* ==========================================
-   LOGIN
-   ========================================== */
-
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!db) return;
-
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
-
-  const button = $("loginButton");
-  button.disabled = true;
-  setMessage("loginMessage", "Signing in...");
-
-  try {
-    const { data, error } =
-      await db.auth.signInWithPassword({ email, password });
-
-    if (error) throw error;
-
-    currentUser = data.user;
-    await loadDashboard();
-  } catch (error) {
-    setMessage("loginMessage", error.message, "error");
-  } finally {
-    button.disabled = false;
-  }
-});
-
-/* ==========================================
-   DASHBOARD
-   ========================================== */
-
-async function loadDashboard() {
-  if (!db) return;
-
-  const { data, error } = await db.auth.getSession();
-
+element("logoutButton").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
   if (error) {
-    setMessage("loginMessage", error.message, "error");
+    showMessage("dashboardMessage", error.message, "error");
     return;
   }
-
-  if (!data.session) {
+  currentUser = null;
+  showPanel("loginPanel");
+});
+/* ======================================
+   DASHBOARD
+====================================== */
+async function loadDashboard() {
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error) throw error;
+  const session = data.session;
+  if (!session) {
     currentUser = null;
     showPanel("loginPanel");
     return;
   }
-
-  currentUser = data.session.user;
-
-  $("userEmail").textContent = currentUser.email || "";
-  $("userName").textContent =
-    currentUser.user_metadata?.full_name ||
-    currentUser.email ||
-    "HawarSawar user";
-
+  currentUser = session.user;
+  element("userName").textContent =
+    currentUser.user_metadata?.full_name || "HawarSawar User";
+  element("userEmail").textContent = currentUser.email || "";
   showPanel("dashboardPanel");
-  await loadPhoneNumbers();
+  await Promise.all([
+    loadPhoneNumbers(),
+    loadReview("government"),
+    loadReview("vodafone")
+  ]);
 }
-
-$("refreshButton").addEventListener("click", loadDashboard);
-
-/* ==========================================
-   GOVERNMENT AND VODAFONE REVIEW FORMS
-   Local session only; no official submission
-   ========================================== */
-
-function saveReview(prefix, resultId) {
-  const status = $(prefix + "Status").value;
-  const reference = $(prefix + "Reference").value.trim();
-  const notes = $(prefix + "Notes").value.trim();
-
-  // These values are deliberately not treated as verified approval.
-  // They are only retained in the current page session.
-  window[prefix + "ReviewDraft"] = {
-    status,
-    reference,
-    notes,
-    updatedAt: new Date().toISOString()
-  };
-
-  setMessage(
-    resultId,
-    "Review details saved in this page session only. No application was submitted and no approval was granted.",
-    "success"
-  );
-}
-
-$("saveGovernment").addEventListener("click", () => {
-  saveReview("government", "governmentResult");
-});
-
-$("saveVodafone").addEventListener("click", () => {
-  saveReview("vodafone", "vodafoneResult");
-});
-
-/* ==========================================
-   QATAR PHONE NUMBER NORMALISATION
-   ========================================== */
-
-function normaliseQatarNumber(value) {
-  let number = value.replace(/[\s-]/g, "");
-
-  if (/^[0-9]{8}$/.test(number)) {
-    number = "+974" + number;
-  } else if (/^974[0-9]{8}$/.test(number)) {
-    number = "+" + number;
+element("refreshButton").addEventListener("click", async () => {
+  try {
+    await loadDashboard();
+    showMessage("dashboardMessage", "Records refreshed.", "success");
+  } catch (error) {
+    showMessage("dashboardMessage", error.message, "error");
   }
-
-  return /^\+974[0-9]{8}$/.test(number) ? number : null;
-}
-
-/* ==========================================
-   LOAD PERSONAL PHONE NUMBERS
-   ========================================== */
-
+});
+element("phoneForm").addEventListener("submit", addPhoneNumber);
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    showPanel("loginPanel");
+  }
+});
+/* ======================================
+   PERSONAL PHONE NUMBERS
+====================================== */
 async function loadPhoneNumbers() {
   if (!currentUser) return;
-
-  const { data, error } = await db
+  const { data, error } = await supabaseClient
     .from("user_phone_numbers")
-    .select("id, phone_number, is_primary, verified_at")
+    .select("*")
     .eq("user_id", currentUser.id)
     .order("created_at", { ascending: false });
-
-  if (error) {
-    setMessage("phoneMessage", error.message, "error");
-    return;
-  }
-
-  const list = $("phoneList");
+  if (error) throw error;
+  const list = element("phoneList");
   list.innerHTML = "";
-
   if (!data || data.length === 0) {
-    list.textContent = translated(
-      "No phone numbers added yet.",
-      "لم تتم إضافة أرقام هواتف بعد."
-    );
+    list.textContent = "No phone numbers added yet.";
     return;
   }
-
   data.forEach(phone => {
     const item = document.createElement("div");
-    item.className = "phone-item";
-
-    const details = document.createElement("div");
-
+    item.className = "item";
     const number = document.createElement("strong");
     number.textContent = phone.phone_number;
-    details.appendChild(number);
-
-    const info = document.createElement("div");
-    info.className = "small";
-    info.textContent = phone.is_primary
-      ? translated("Primary number", "الرقم الأساسي")
-      : translated("Additional number", "رقم إضافي");
-    details.appendChild(info);
-
-    const verification = document.createElement("div");
-    verification.className = "small";
+    item.appendChild(number);
+    const state = document.createElement("p");
+    state.className = "muted";
+    state.textContent = phone.is_primary
+      ? "Primary number"
+      : "Additional number";
+    item.appendChild(state);
+    const verification = document.createElement("p");
+    verification.className = "muted";
     verification.textContent = phone.verified_at
-      ? translated("Verification recorded", "تم تسجيل التحقق")
-      : translated("Not verified", "غير متحقق منه");
-    details.appendChild(verification);
-
-    const actions = document.createElement("div");
-    actions.className = "phone-actions";
-
+      ? "Verification recorded"
+      : "Not verified";
+    item.appendChild(verification);
     if (!phone.is_primary) {
       const primaryButton = document.createElement("button");
-      primaryButton.className = "secondary";
       primaryButton.type = "button";
-      primaryButton.textContent =
-        translated("Set primary", "تعيين كأساسي");
-
-      primaryButton.addEventListener("click", () => {
-        setPrimaryPhone(phone.id);
-      });
-
-      actions.appendChild(primaryButton);
+      primaryButton.textContent = "Set primary";
+      primaryButton.addEventListener("click", () =>
+        setPrimaryPhone(phone.id)
+      );
+      item.appendChild(primaryButton);
     }
-
     const removeButton = document.createElement("button");
-    removeButton.className = "danger";
     removeButton.type = "button";
-    removeButton.textContent = translated("Remove", "حذف");
-
-    removeButton.addEventListener("click", () => {
-      removePhone(phone.id);
-    });
-
-    actions.appendChild(removeButton);
-
-    item.appendChild(details);
-    item.appendChild(actions);
+    removeButton.className = "danger";
+    removeButton.textContent = "Remove";
+    removeButton.addEventListener("click", () =>
+      removePhone(phone.id)
+    );
+    item.appendChild(removeButton);
     list.appendChild(item);
   });
 }
-
-/* ==========================================
-   ADD PHONE NUMBER
-   ========================================== */
-
-$("phoneForm").addEventListener("submit", async event => {
+async function addPhoneNumber(event) {
   event.preventDefault();
-  if (!currentUser) return;
-
-  const phone = normaliseQatarNumber(
-    $("phoneNumber").value.trim()
-  );
-
-  if (!phone) {
-    setMessage(
-      "phoneMessage",
-      "Enter a valid Qatar number, for example +974XXXXXXXX.",
-      "error"
-    );
-    return;
-  }
-
-  const button = $("addPhoneButton");
-  button.disabled = true;
-
   try {
-    const { error } = await db
+    const phone = normaliseQatarPhone(element("phoneNumber").value);
+    const { error } = await supabaseClient
       .from("user_phone_numbers")
       .insert({
         user_id: currentUser.id,
         phone_number: phone,
         is_primary: false
       });
-
     if (error) throw error;
-
-    $("phoneNumber").value = "";
-
-    setMessage(
-      "phoneMessage",
-      "Phone number added. Ownership has not been verified.",
-      "success"
-    );
-
+    element("phoneNumber").value = "";
+    showMessage("phoneMessage", "Phone number added.", "success");
     await loadPhoneNumbers();
   } catch (error) {
-    setMessage("phoneMessage", error.message, "error");
-  } finally {
-    button.disabled = false;
+    showMessage("phoneMessage", error.message, "error");
   }
-});
-
-/* ==========================================
-   SET PRIMARY PHONE
-   ========================================== */
-
-async function setPrimaryPhone(phoneId) {
-  if (!currentUser) return;
-
+}
+async function setPrimaryPhone(id) {
   try {
-    const { error: clearError } = await db
+    const { error: clearError } = await supabaseClient
       .from("user_phone_numbers")
       .update({ is_primary: false })
       .eq("user_id", currentUser.id);
-
     if (clearError) throw clearError;
-
-    const { error: setError } = await db
+    const { error: setError } = await supabaseClient
       .from("user_phone_numbers")
       .update({ is_primary: true })
-      .eq("id", phoneId)
+      .eq("id", id)
       .eq("user_id", currentUser.id);
-
     if (setError) throw setError;
-
+    showMessage("phoneMessage", "Primary number updated.", "success");
     await loadPhoneNumbers();
   } catch (error) {
-    setMessage("phoneMessage", error.message, "error");
+    showMessage("phoneMessage", error.message, "error");
   }
 }
-
-/* ==========================================
-   REMOVE PHONE
-   ========================================== */
-
-async function removePhone(phoneId) {
-  if (!currentUser) return;
-
-  if (!confirm(translated(
-    "Remove this phone number?",
-    "هل تريد حذف رقم الهاتف هذا؟"
-  ))) return;
-
-  const { error } = await db
-    .from("user_phone_numbers")
-    .delete()
-    .eq("id", phoneId)
-    .eq("user_id", currentUser.id);
-
-  if (error) {
-    setMessage("phoneMessage", error.message, "error");
-    return;
-  }
-
-  await loadPhoneNumbers();
-}
-
-/* ==========================================
-   INTERNAL DRAFTS
-   Current page session only
-   ========================================== */
-
-$("saveDraftButton").addEventListener("click", () => {
-  const title = $("draftTitle").value.trim();
-  const message = $("draftMessage").value.trim();
-
-  if (!title || !message) {
-    setMessage("draftStatus", "Enter both a title and a message.", "error");
-    return;
-  }
-
-  drafts.push({
-    title,
-    message,
-    created: new Date().toLocaleString()
-  });
-
-  $("draftTitle").value = "";
-  $("draftMessage").value = "";
-
-  setMessage(
-    "draftStatus",
-    "Draft saved in this browser session only. It was not sent.",
-    "success"
-  );
-
-  renderDrafts();
-});
-
-$("clearDraftButton").addEventListener("click", () => {
-  $("draftTitle").value = "";
-  $("draftMessage").value = "";
-  setMessage("draftStatus", "");
-});
-
-function renderDrafts() {
-  const list = $("draftList");
-  list.innerHTML = "";
-
-  drafts.forEach((draft, index) => {
-    const item = document.createElement("div");
-    item.className = "draft-item";
-
-    const content = document.createElement("div");
-
-    const heading = document.createElement("strong");
-    heading.textContent = draft.title;
-
-    const paragraph = document.createElement("p");
-    paragraph.textContent = draft.message;
-
-    const date = document.createElement("div");
-    date.className = "small";
-    date.textContent = draft.created;
-
-    content.appendChild(heading);
-    content.appendChild(paragraph);
-    content.appendChild(date);
-
-    const remove = document.createElement("button");
-    remove.className = "danger";
-    remove.type = "button";
-    remove.textContent = translated("Delete", "حذف");
-
-    remove.addEventListener("click", () => {
-      drafts.splice(index, 1);
-      renderDrafts();
-    });
-
-    item.appendChild(content);
-    item.appendChild(remove);
-    list.appendChild(item);
-  });
-}
-
-/* ==========================================
-   LOGOUT
-   ========================================== */
-
-$("logoutButton").addEventListener("click", async () => {
-  if (!db) return;
-
-  const { error } = await db.auth.signOut();
-
-  if (error) {
-    setMessage("dashboardMessage", error.message, "error");
-    return;
-  }
-
-  currentUser = null;
-  showPanel("loginPanel");
-});
-
-/* ==========================================
-   APPLICATION START
-   ========================================== */
-
-async function startApplication() {
-  if (!initialiseSupabase()) return;
-
+async function removePhone(id) {
   try {
-    const { data, error } = await db.auth.getSession();
-
+    const { error } = await supabaseClient
+      .from("user_phone_numbers")
+      .delete()
+      .eq("id", id)
+      .eq("user_id", currentUser.id);
     if (error) throw error;
-
+    showMessage("phoneMessage", "Phone number removed.", "success");
+    await loadPhoneNumbers();
+  } catch (error) {
+    showMessage("phoneMessage", error.message, "error");
+  }
+}
+/* ======================================
+   GOVERNMENT / VODAFONE REVIEW STORAGE
+====================================== */
+const reviewFields = {
+  government: {
+    status: "governmentStatus",
+    reference: "governmentReference",
+    notes: "governmentNotes",
+    message: "governmentMessage",
+    button: "saveGovernment"
+  },
+  vodafone: {
+    status: "vodafoneStatus",
+    reference: "vodafoneReference",
+    notes: "vodafoneNotes",
+    message: "vodafoneMessage",
+    button: "saveVodafone"
+  }
+};
+async function loadReview(type) {
+  if (!currentUser) return;
+  const fields = reviewFields[type];
+  const { data, error } = await supabaseClient
+    .from("integration_reviews")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .eq("review_type", type)
+    .order("updated_at", { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  if (data && data.length > 0) {
+    const record = data[0];
+    element(fields.status).value = record.status || "Not requested";
+    element(fields.reference).value = record.reference_number || "";
+    element(fields.notes).value = record.notes || "";
+    showMessage(fields.message, "Saved review loaded.", "success");
+  } else {
+    element(fields.status).value = "Not requested";
+    element(fields.reference).value = "";
+    element(fields.notes).value = "";
+    showMessage(fields.message, "No saved review yet.");
+  }
+}
+async function saveReview(type) {
+  const fields = reviewFields[type];
+  const button = element(fields.button);
+  button.disabled = true;
+  showMessage(fields.message, "Saving to Supabase...");
+  try {
+    if (!currentUser) {
+      throw new Error("Please sign in first.");
+    }
+    const status = element(fields.status).value;
+    const reference = element(fields.reference).value.trim();
+    const notes = element(fields.notes).value.trim();
+    const { data: existing, error: findError } = await supabaseClient
+      .from("integration_reviews")
+      .select("id")
+      .eq("user_id", currentUser.id)
+      .eq("review_type", type)
+      .order("updated_at", { ascending: false })
+      .limit(1);
+    if (findError) throw findError;
+    let result;
+    const record = {
+      user_id: currentUser.id,
+      review_type: type,
+      status,
+      reference_number: reference || null,
+      notes: notes || null,
+      updated_at: new Date().toISOString()
+    };
+    if (existing && existing.length > 0) {
+      result = await supabaseClient
+        .from("integration_reviews")
+        .update(record)
+        .eq("id", existing[0].id)
+        .eq("user_id", currentUser.id);
+    } else {
+      result = await supabaseClient
+        .from("integration_reviews")
+        .insert(record);
+    }
+    if (result.error) throw result.error;
+    showMessage(
+      fields.message,
+      "Review saved successfully to Supabase.",
+      "success"
+    );
+  } catch (error) {
+    showMessage(fields.message, error.message, "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+element("saveGovernment").addEventListener("click", () =>
+  saveReview("government")
+);
+element("saveVodafone").addEventListener("click", () =>
+  saveReview("vodafone")
+);
+/* ======================================
+   START APPLICATION
+====================================== */
+async function startApplication() {
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
     if (data.session) {
       currentUser = data.session.user;
       await loadDashboard();
     } else {
       showPanel("loginPanel");
     }
-
-    db.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT" || !session) {
-        currentUser = null;
-        showPanel("loginPanel");
-      }
-    });
-
   } catch (error) {
-    setMessage("loginMessage", error.message, "error");
+    showPanel("loginPanel");
+    showMessage("loginMessage", error.message, "error");
   }
 }
-
 startApplication();
-
 </script>
 </body>
 </html>
