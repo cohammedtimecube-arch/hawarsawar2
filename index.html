@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,128 +12,167 @@
 :root {
   --burgundy:#681c38;
   --dark:#35101f;
-  --gold:#c9a45c;
-  --background:#f5f3f4;
+  --gold:#c8a45d;
+  --bg:#f5f3f4;
   --white:#fff;
-  --text:#272127;
+  --text:#242124;
   --muted:#777078;
-  --border:#e7e0e4;
-  --green:#16794b;
+  --border:#e8e1e5;
+  --green:#18794e;
+  --red:#b42318;
 }
-* { box-sizing:border-box; }
+* {box-sizing:border-box}
 body {
   margin:0;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  background:var(--background);
+  background:var(--bg);
   color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
 }
 header {
-  background:var(--burgundy);
+  background:linear-gradient(120deg,var(--dark),var(--burgundy));
   color:white;
-  padding:19px 22px;
+  padding:20px;
+  border-bottom:4px solid var(--gold);
+}
+.header-inner {
+  max-width:1100px;
+  margin:auto;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:12px;
+  gap:15px;
+  flex-wrap:wrap;
 }
-.brand { font-size:23px;font-weight:800;letter-spacing:.4px; }
-.brand span { color:var(--gold); }
-header small { display:block;color:#eadde2;margin-top:3px; }
-main { max-width:900px;margin:30px auto;padding:0 16px 50px; }
-.card {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:16px;
-  padding:22px;
-  margin-bottom:18px;
-  box-shadow:0 4px 16px #30101a0a;
+.brand {
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:2px;
 }
-h1,h2,h3 { color:var(--dark); }
-h1 { font-size:25px;margin-top:0; }
-h2 { font-size:19px;margin-top:0; }
-p { line-height:1.55; }
-label {
-  display:block;
-  font-weight:650;
-  font-size:14px;
-  margin:14px 0 7px;
-}
-input,select {
-  width:100%;
-  padding:13px;
-  border:1px solid #d9cfd5;
-  border-radius:9px;
-  font-size:16px;
-  background:white;
-  color:var(--text);
+.subtitle {
+  color:#eadde3;
+  font-size:13px;
+  margin-top:4px;
 }
 button {
   border:0;
+  border-radius:9px;
+  padding:12px 16px;
   background:var(--burgundy);
   color:white;
-  padding:12px 17px;
-  border-radius:9px;
-  font-size:15px;
-  font-weight:650;
+  font-weight:700;
   cursor:pointer;
 }
-button:disabled { opacity:.55;cursor:not-allowed; }
+button:hover {opacity:.9}
+button:disabled {opacity:.45;cursor:not-allowed}
 button.secondary {
-  background:#eee8eb;
+  background:#eee8ec;
   color:var(--burgundy);
 }
-button.danger { background:#a52d3e; }
-button.gold { background:var(--gold);color:#291b0d; }
-.actions {
-  display:flex;
-  gap:9px;
-  flex-wrap:wrap;
-  margin-top:15px;
+button.danger {background:#a52b36}
+button.gold {background:var(--gold);color:#281b0b}
+main {
+  max-width:1100px;
+  margin:25px auto;
+  padding:0 16px 45px;
 }
-.hidden { display:none!important; }
-.message {
-  padding:12px;
-  border-radius:9px;
-  margin-top:13px;
-  background:#f1edf0;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-.message.error { background:#fcebed;color:#9b2338; }
-.message.success { background:#e8f5ed;color:#17653e; }
-.muted { color:var(--muted);font-size:13px; }
-.phone-item {
+.card {
+  background:white;
   border:1px solid var(--border);
-  border-radius:11px;
-  padding:14px;
-  margin-top:10px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
+  border-radius:15px;
+  padding:21px;
+  margin-bottom:18px;
+  box-shadow:0 3px 14px #35101f08;
 }
-.phone-number { font-weight:750;font-size:17px; }
-.primary-label {
-  color:var(--green);
-  font-size:12px;
-  font-weight:750;
+.card h2 {
+  margin:0 0 15px;
+  color:var(--burgundy);
+  font-size:19px;
+}
+h3 {font-size:15px;margin:18px 0 9px}
+p {line-height:1.55}
+.small {font-size:12px;color:var(--muted)}
+.muted {color:var(--muted)}
+input,textarea,select {
+  width:100%;
+  border:1px solid #d9d1d6;
+  border-radius:9px;
+  padding:12px;
+  margin:6px 0 13px;
+  font:inherit;
+  background:white;
+}
+textarea {min-height:105px;resize:vertical}
+label {font-size:13px;font-weight:700}
+.form-row {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions {display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.hidden {display:none!important}
+.message {font-size:13px;margin-top:10px;min-height:18px}
+.success {color:var(--green)}
+.error {color:var(--red)}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.stat {
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:16px;
+  background:#fff;
+}
+.stat strong {
   display:block;
-  margin-top:5px;
+  color:var(--burgundy);
+  font-size:20px;
+  margin-bottom:5px;
 }
 .status {
   display:inline-block;
-  border-radius:20px;
-  background:#eee8eb;
+  border-radius:30px;
   padding:5px 10px;
+  background:#f3edf0;
+  color:var(--burgundy);
   font-size:12px;
-  font-weight:700;
+  font-weight:800;
 }
+.status.pending {background:#fff4d8;color:#805500}
+.status.good {background:#e6f5ed;color:#176b43}
+.status.blocked {background:#fce9e8;color:#a32620}
+.phone-item,.draft-item {
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px;
+  margin:9px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.phone-actions {display:flex;gap:6px;flex-wrap:wrap}
+.phone-actions button {padding:8px 10px;font-size:12px}
+.checkline {
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  margin:12px 0;
+  font-size:14px;
+  font-weight:500;
+}
+.checkline input {width:auto;margin:3px 0}
 .notice {
   border-left:4px solid var(--gold);
-  background:#faf6ed;
+  background:#fff9eb;
   padding:13px;
-  border-radius:5px;
+  border-radius:7px;
+  font-size:13px;
+  line-height:1.5;
+}
+.warning {
+  border-left:4px solid var(--red);
+  background:#fff1f0;
+  padding:13px;
+  border-radius:7px;
   font-size:13px;
   line-height:1.5;
 }
@@ -144,10 +182,13 @@ footer {
   font-size:12px;
   padding:20px;
 }
-@media(max-width:500px) {
-  main { margin-top:17px; }
-  .card { padding:17px; }
-  header { padding:15px; }
+[dir="rtl"] {text-align:right}
+[dir="rtl"] .notice,[dir="rtl"] .warning {border-left:0;border-right:4px solid var(--gold)}
+[dir="rtl"] .warning {border-right-color:var(--red)}
+@media(max-width:650px) {
+  .grid,.form-row {grid-template-columns:1fr}
+  main {margin-top:15px}
+  .card {padding:16px}
 }
 </style>
 </head>
@@ -155,151 +196,308 @@ footer {
 <body>
 
 <header>
-  <div>
-    <div class="brand">HAWAR<span>SAWAR</span></div>
-    <small>Internal Alert Coordination Platform</small>
+  <div class="header-inner">
+    <div>
+      <div class="brand">HAWARSAWAR 🇶🇦</div>
+      <div class="subtitle" data-en="Internal Alert Coordination Platform"
+           data-ar="منصة التنسيق الداخلي للتنبيهات">
+        Internal Alert Coordination Platform
+      </div>
+    </div>
+    <div class="actions">
+      <button class="gold" id="languageButton" type="button">العربية</button>
+    </div>
   </div>
-  <span class="status">QATAR 🇶🇦</span>
 </header>
 
 <main>
 
 <!-- LOGIN -->
 <section id="loginPanel" class="card">
-  <h1>Welcome to HawarSawar</h1>
-  <p class="muted">Sign in to your coordination account.</p>
-
+  <h2 data-en="Sign in" data-ar="تسجيل الدخول">Sign in</h2>
   <form id="loginForm">
-    <label for="loginEmail">Email address</label>
+    <label data-en="Email address" data-ar="البريد الإلكتروني">Email address</label>
     <input id="loginEmail" type="email" autocomplete="email" required>
 
-    <label for="loginPassword">Password</label>
-    <input id="loginPassword" type="password"
-      autocomplete="current-password" required>
+    <label data-en="Password" data-ar="كلمة المرور">Password</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" required>
 
-    <div class="actions">
-      <button id="loginButton" type="submit">Login</button>
-      <button class="secondary" type="button"
-        id="showRegister">Create Account</button>
-    </div>
+    <button id="loginButton" type="submit" data-en="Sign in" data-ar="دخول">Sign in</button>
   </form>
-  <div id="loginMessage" class="message hidden"></div>
+  <div id="loginMessage" class="message"></div>
+  <p class="small">
+    <span data-en="No account?" data-ar="ليس لديك حساب؟">No account?</span>
+    <button type="button" class="secondary" id="showRegister"
+      data-en="Create account" data-ar="إنشاء حساب">Create account</button>
+  </p>
 </section>
 
-<!-- REGISTER -->
+<!-- REGISTRATION -->
 <section id="registerPanel" class="card hidden">
-  <h1>Create your account</h1>
-  <p class="muted">Register for HawarSawar.</p>
-
+  <h2 data-en="Create an account" data-ar="إنشاء حساب">Create an account</h2>
   <form id="registerForm">
-    <label for="registerName">Full name</label>
-    <input id="registerName" autocomplete="name" required>
+    <label data-en="Full name" data-ar="الاسم الكامل">Full name</label>
+    <input id="registerName" type="text" autocomplete="name" required>
 
-    <label for="registerEmail">Email address</label>
-    <input id="registerEmail" type="email"
-      autocomplete="email" required>
+    <label data-en="Email address" data-ar="البريد الإلكتروني">Email address</label>
+    <input id="registerEmail" type="email" autocomplete="email" required>
 
-    <label for="registerPassword">Password</label>
-    <input id="registerPassword" type="password"
-      minlength="8" autocomplete="new-password" required>
+    <label data-en="Password" data-ar="كلمة المرور">Password</label>
+    <input id="registerPassword" type="password" minlength="8"
+      autocomplete="new-password" required>
 
-    <div class="actions">
-      <button id="registerButton" type="submit">Create Account</button>
-      <button class="secondary" type="button"
-        id="backToLogin">Back to Login</button>
-    </div>
+    <button id="registerButton" type="submit"
+      data-en="Create account" data-ar="إنشاء حساب">Create account</button>
   </form>
-  <div id="registerMessage" class="message hidden"></div>
+  <div id="registerMessage" class="message"></div>
+  <button id="backToLogin" class="secondary" type="button"
+    data-en="Back to login" data-ar="العودة لتسجيل الدخول">Back to login</button>
 </section>
 
 <!-- DASHBOARD -->
 <section id="dashboardPanel" class="hidden">
 
   <div class="card">
-    <h1>HawarSawar Dashboard</h1>
-    <p>Welcome, <strong id="userName">User</strong>.</p>
-    <p class="muted" id="userEmail"></p>
-    <div class="actions">
-      <button class="secondary" id="refreshButton" type="button">
-        Refresh
-      </button>
-      <button class="danger" id="logoutButton" type="button">
-        Logout
-      </button>
+    <div class="actions" style="justify-content:space-between;align-items:center">
+      <div>
+        <h2 data-en="HawarSawar Dashboard" data-ar="لوحة تحكم حوارسوار">
+          HawarSawar Dashboard
+        </h2>
+        <div class="small" id="userEmail"></div>
+        <div id="userName"></div>
+      </div>
+      <div class="actions">
+        <button id="refreshButton" class="secondary" type="button"
+          data-en="Refresh" data-ar="تحديث">Refresh</button>
+        <button id="logoutButton" class="danger" type="button"
+          data-en="Sign out" data-ar="تسجيل الخروج">Sign out</button>
+      </div>
     </div>
-    <div id="dashboardMessage" class="message hidden"></div>
+    <div id="dashboardMessage" class="message"></div>
   </div>
 
-  <!-- PERSONAL PHONE NUMBERS -->
-  <div class="card">
-    <h2>My Phone Numbers 🇶🇦</h2>
-    <p class="muted">
-      Manage multiple Qatari phone numbers associated with your account.
+  <div class="grid">
+    <div class="stat">
+      <strong>INTERNAL</strong>
+      <span data-en="Project operating mode" data-ar="وضع تشغيل المشروع">
+        Project operating mode
+      </span>
+    </div>
+    <div class="stat">
+      <strong>NOT APPROVED</strong>
+      <span data-en="Public alert authorisation" data-ar="تصريح التنبيهات العامة">
+        Public alert authorisation
+      </span>
+    </div>
+    <div class="stat">
+      <strong>iOS + Android</strong>
+      <span data-en="Dashboard interface" data-ar="واجهة لوحة التحكم">
+        Dashboard interface
+      </span>
+    </div>
+    <div class="stat">
+      <strong>OFF</strong>
+      <span data-en="Public transmission" data-ar="الإرسال العام">
+        Public transmission
+      </span>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2 data-en="Government and carrier review" data-ar="مراجعة الجهات الحكومية ومشغل الاتصالات">
+      Government and carrier review
+    </h2>
+
+    <div class="form-row">
+      <div>
+        <h3 data-en="Government authorisation" data-ar="الموافقة الحكومية">
+          Government authorisation
+        </h3>
+        <span class="status pending"
+          data-en="Not yet obtained" data-ar="لم يتم الحصول عليها">
+          Not yet obtained
+        </span>
+      </div>
+      <div>
+        <h3 data-en="Vodafone Qatar integration" data-ar="تكامل فودافون قطر">
+          Vodafone Qatar integration
+        </h3>
+        <span class="status pending"
+          data-en="Not connected" data-ar="غير متصل">
+          Not connected
+        </span>
+      </div>
+    </div>
+
+    <div class="notice" style="margin-top:16px">
+      <strong data-en="Important:" data-ar="مهم:">Important:</strong>
+      <span data-en="HawarSawar is currently an internal coordination prototype. Genuine public emergency alerts require formal government approval, an authorised telecom integration and approved technical credentials."
+        data-ar="حوارسوار حالياً نموذج أولي للتنسيق الداخلي. تتطلب تنبيهات الطوارئ العامة موافقة حكومية رسمية وتكاملاً معتمداً مع شركة الاتصالات وبيانات اعتماد تقنية مصرحاً بها.">
+        HawarSawar is currently an internal coordination prototype. Genuine public emergency alerts require formal government approval, an authorised telecom integration and approved technical credentials.
+      </span>
+    </div>
+  </section>
+
+  <!-- PHONE NUMBERS -->
+  <section class="card">
+    <h2 data-en="My Qatar phone numbers" data-ar="أرقام هواتفي في قطر">
+      My Qatar phone numbers
+    </h2>
+    <p class="small"
+      data-en="Manage numbers associated with your own account. Adding a number does not verify ownership or activate SMS alerts."
+      data-ar="إدارة الأرقام المرتبطة بحسابك. إضافة رقم لا تثبت ملكيته ولا تفعّل تنبيهات الرسائل النصية.">
+      Manage numbers associated with your own account. Adding a number does not verify ownership or activate SMS alerts.
     </p>
 
     <form id="phoneForm">
-      <label for="phoneNumber">Qatar phone number</label>
-      <input id="phoneNumber" type="tel"
-        placeholder="+974XXXXXXXX"
-        inputmode="tel"
-        autocomplete="tel"
-        required>
-
-      <p class="muted">
-        Enter the full international format: +974 followed by eight digits.
-      </p>
-
-      <button id="addPhoneButton" type="submit">
-        + Add Phone Number
-      </button>
+      <label data-en="Qatar mobile number" data-ar="رقم الهاتف القطري">
+        Qatar mobile number
+      </label>
+      <input id="phoneNumber" type="tel" placeholder="+974XXXXXXXX"
+        autocomplete="tel" required>
+      <button id="addPhoneButton" type="submit"
+        data-en="Add number" data-ar="إضافة الرقم">Add number</button>
     </form>
+    <div id="phoneMessage" class="message"></div>
+    <div id="phoneList"></div>
+  </section>
 
-    <div id="phoneMessage" class="message hidden"></div>
-
-    <h3>Saved numbers</h3>
-    <div id="phoneList">
-      <p class="muted">Loading phone numbers...</p>
-    </div>
-  </div>
-
-  <!-- ORGANISATION CONTACTS -->
-  <div class="card">
-    <h2>Organisation Contact Directory</h2>
-    <p>
-      Shared organisational contacts are intended for authorised
-      administrators and approved staff.
+  <!-- ORGANISATION CONTACT DIRECTORY -->
+  <section class="card">
+    <h2 data-en="Organisation contact directory"
+      data-ar="دليل جهات اتصال المؤسسات">
+      Organisation contact directory
+    </h2>
+    <p data-en="The shared organisation directory is reserved for an authorised administrator. It is not enabled in this prototype."
+      data-ar="دليل جهات اتصال المؤسسات المشترك مخصص لمسؤول مخوّل. هذه الميزة غير مفعّلة في هذا النموذج.">
+      The shared organisation directory is reserved for an authorised administrator. It is not enabled in this prototype.
     </p>
-    <div class="notice">
-      The directory is not yet enabled for editing. Administrator
-      authentication, role permissions and verification must be
-      implemented before shared contacts can be accessed or managed.
-    </div>
-  </div>
+    <span class="status pending"
+      data-en="Administrator access not configured"
+      data-ar="لم يتم إعداد صلاحيات المسؤول">
+      Administrator access not configured
+    </span>
+  </section>
 
-  <!-- ALERT COORDINATION -->
-  <div class="card">
-    <h2>Alert Coordination</h2>
-    <span class="status">Internal draft mode</span>
-    <p class="muted">
-      This area is for internal coordination only. It does not
-      transmit public emergency alerts.
+  <!-- INTERNAL DRAFTS -->
+  <section class="card">
+    <h2 data-en="Internal alert draft workspace"
+      data-ar="مساحة إعداد مسودات التنبيهات الداخلية">
+      Internal alert draft workspace
+    </h2>
+
+    <label data-en="Draft title" data-ar="عنوان المسودة">Draft title</label>
+    <input id="draftTitle" maxlength="100"
+      placeholder="Example: Internal safety notice">
+
+    <label data-en="Draft message" data-ar="نص المسودة">Draft message</label>
+    <textarea id="draftMessage"
+      maxlength="2000"
+      placeholder="Write an internal draft for review..."></textarea>
+
+    <div class="actions">
+      <button id="saveDraftButton" type="button"
+        data-en="Save local draft" data-ar="حفظ المسودة محلياً">
+        Save local draft
+      </button>
+      <button id="clearDraftButton" class="secondary" type="button"
+        data-en="Clear fields" data-ar="مسح الحقول">Clear fields</button>
+    </div>
+
+    <div id="draftStatus" class="message"></div>
+    <div id="draftList"></div>
+
+    <p class="small"
+      data-en="Drafts are kept temporarily in this browser session only. They are not sent to anyone."
+      data-ar="يتم الاحتفاظ بالمسودات مؤقتاً في جلسة المتصفح الحالية فقط. ولا يتم إرسالها إلى أي جهة.">
+      Drafts are kept temporarily in this browser session only. They are not sent to anyone.
     </p>
-  </div>
+  </section>
+
+  <!-- CHECKLIST -->
+  <section class="card">
+    <h2 data-en="Project readiness checklist"
+      data-ar="قائمة جاهزية المشروع">Project readiness checklist</h2>
+
+    <label class="checkline">
+      <input type="checkbox">
+      <span data-en="Government authorisation received and verified"
+        data-ar="استلام الموافقة الحكومية والتحقق منها">
+        Government authorisation received and verified
+      </span>
+    </label>
+
+    <label class="checkline">
+      <input type="checkbox">
+      <span data-en="Official telecom integration agreement"
+        data-ar="اتفاقية التكامل الرسمية مع شركة الاتصالات">
+        Official telecom integration agreement
+      </span>
+    </label>
+
+    <label class="checkline">
+      <input type="checkbox">
+      <span data-en="Approved API documentation and credentials"
+        data-ar="وثائق API وبيانات الاعتماد المعتمدة">
+        Approved API documentation and credentials
+      </span>
+    </label>
+
+    <label class="checkline">
+      <input type="checkbox">
+      <span data-en="Server-side authentication and role permissions reviewed"
+        data-ar="مراجعة مصادقة الخادم وصلاحيات الأدوار">
+        Server-side authentication and role permissions reviewed
+      </span>
+    </label>
+
+    <label class="checkline">
+      <input type="checkbox">
+      <span data-en="Privacy and security assessment completed"
+        data-ar="إكمال تقييم الخصوصية والأمان">
+        Privacy and security assessment completed
+      </span>
+    </label>
+
+    <p class="small"
+      data-en="This checklist is for project tracking only. Checking an item does not grant approval or prove compliance."
+      data-ar="هذه القائمة لمتابعة المشروع فقط. تحديد أي عنصر لا يمنح موافقة ولا يثبت الامتثال.">
+      This checklist is for project tracking only. Checking an item does not grant approval or prove compliance.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2 data-en="Public emergency transmission"
+      data-ar="إرسال تنبيهات الطوارئ العامة">
+      Public emergency transmission
+    </h2>
+    <div class="warning">
+      <strong data-en="Disabled" data-ar="معطّل">Disabled</strong>
+      <p data-en="This prototype cannot send public emergency alerts, trigger government phone warnings, or broadcast messages through Vodafone Qatar. No transmission function is provided."
+        data-ar="لا يستطيع هذا النموذج إرسال تنبيهات طوارئ عامة أو تشغيل تحذيرات حكومية على الهواتف أو بث الرسائل عبر فودافون قطر. لا توجد وظيفة إرسال مفعّلة.">
+        This prototype cannot send public emergency alerts, trigger government phone warnings, or broadcast messages through Vodafone Qatar. No transmission function is provided.
+      </p>
+    </div>
+    <button type="button" disabled style="margin-top:14px"
+      data-en="Public transmission unavailable"
+      data-ar="الإرسال العام غير متاح">
+      Public transmission unavailable
+    </button>
+  </section>
 
 </section>
-
 </main>
 
 <footer>
-  HawarSawar · Qatar · Internal Coordination Platform
+  HAWARSAWAR · QATAR · INTERNAL COORDINATION PROTOTYPE
 </footer>
 
 <script>
 "use strict";
 
-/* ========================================
+/* ==========================================
    HAWARSAWAR CONFIGURATION
-======================================== */
+   ========================================== */
 
 const PROJECT_URL =
   "https://hpoiqkjwljlfmcdxctge.supabase.co";
@@ -310,144 +508,132 @@ const PUBLISHABLE_KEY =
 const SITE_URL =
   "https://hawarsawar2-1.onrender.com";
 
-let supabaseClient = null;
+let db = null;
 let currentUser = null;
+let currentLanguage = "en";
+let drafts = [];
 
-/* ========================================
+/* ==========================================
    ELEMENT HELPERS
-======================================== */
+   ========================================== */
 
 const $ = id => document.getElementById(id);
 
 function showPanel(panelId) {
-  ["loginPanel", "registerPanel", "dashboardPanel"]
-    .forEach(id => $(id).classList.add("hidden"));
-
-  $(panelId).classList.remove("hidden");
+  ["loginPanel","registerPanel","dashboardPanel"].forEach(id => {
+    $(id).classList.toggle("hidden", id !== panelId);
+  });
 }
 
-function message(id, text, type = "") {
+function setMessage(id, message, type = "") {
   const element = $(id);
-  element.textContent = text;
-  element.className = "message" + (type ? " " + type : "");
-  element.classList.remove("hidden");
+  element.textContent = message;
+  element.className = "message " + type;
 }
 
-function clearMessage(id) {
-  $(id).classList.add("hidden");
-  $(id).textContent = "";
+function translated(en, ar) {
+  return currentLanguage === "ar" ? ar : en;
 }
 
-function setBusy(buttonId, busy, normalText, busyText) {
-  const button = $(buttonId);
-  button.disabled = busy;
-  button.textContent = busy ? busyText : normalText;
+/* ==========================================
+   LANGUAGE SWITCHING
+   ========================================== */
+
+function setLanguage(language) {
+  currentLanguage = language;
+
+  document.documentElement.lang = language;
+  document.documentElement.dir =
+    language === "ar" ? "rtl" : "ltr";
+
+  document.querySelectorAll("[data-en][data-ar]").forEach(element => {
+    if (element.children.length === 0) {
+      element.textContent =
+        language === "ar"
+          ? element.dataset.ar
+          : element.dataset.en;
+    }
+  });
+
+  $("languageButton").textContent =
+    language === "ar" ? "English" : "العربية";
 }
 
-/* ========================================
-   INITIALISE SUPABASE
-======================================== */
+$("languageButton").addEventListener("click", () => {
+  setLanguage(currentLanguage === "en" ? "ar" : "en");
+});
+
+/* ==========================================
+   SUPABASE INITIALISATION
+   ========================================== */
 
 function initialiseSupabase() {
   if (!window.supabase || !window.supabase.createClient) {
-    throw new Error(
-      "Supabase library could not load. Check your internet connection."
+    setMessage(
+      "loginMessage",
+      "Supabase library failed to load. Check your internet connection.",
+      "error"
     );
+    return false;
   }
 
-  supabaseClient = window.supabase.createClient(
+  db = window.supabase.createClient(
     PROJECT_URL,
-    PUBLISHABLE_KEY,
-    {
-      auth: {
-        autoRefreshToken: true,
-        persistSession: true,
-        detectSessionInUrl: true
-      }
-    }
+    PUBLISHABLE_KEY
   );
+
+  return true;
 }
 
-/* ========================================
-   LOGIN
-======================================== */
+/* ==========================================
+   LOGIN AND REGISTRATION NAVIGATION
+   ========================================== */
 
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  clearMessage("loginMessage");
-
-  if (!supabaseClient) {
-    message("loginMessage", "Supabase is unavailable.", "error");
-    return;
-  }
-
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
-
-  setBusy("loginButton", true, "Login", "Signing in...");
-
-  try {
-    const { data, error } =
-      await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-      });
-
-    if (error) throw error;
-
-    currentUser = data.user;
-    await loadDashboard();
-
-  } catch (error) {
-    message("loginMessage", error.message, "error");
-  } finally {
-    setBusy("loginButton", false, "Login", "Signing in...");
-  }
+$("showRegister").addEventListener("click", () => {
+  setMessage("registerMessage", "");
+  showPanel("registerPanel");
 });
 
-/* ========================================
-   REGISTRATION
-======================================== */
+$("backToLogin").addEventListener("click", () => {
+  setMessage("loginMessage", "");
+  showPanel("loginPanel");
+});
+
+/* ==========================================
+   REGISTER
+   ========================================== */
 
 $("registerForm").addEventListener("submit", async event => {
   event.preventDefault();
-  clearMessage("registerMessage");
 
-  if (!supabaseClient) {
-    message("registerMessage", "Supabase is unavailable.", "error");
-    return;
-  }
+  if (!db) return;
 
   const name = $("registerName").value.trim();
   const email = $("registerEmail").value.trim();
   const password = $("registerPassword").value;
 
-  if (!name) {
-    message("registerMessage", "Please enter your name.", "error");
+  if (!name || !email || password.length < 8) {
+    setMessage(
+      "registerMessage",
+      "Enter your name, a valid email and a password of at least 8 characters.",
+      "error"
+    );
     return;
   }
 
-  if (password.length < 8) {
-    message("registerMessage",
-      "Password must contain at least 8 characters.", "error");
-    return;
-  }
-
-  setBusy("registerButton", true,
-    "Create Account", "Creating account...");
+  const button = $("registerButton");
+  button.disabled = true;
+  button.textContent = "Creating account...";
 
   try {
-    const { data, error } =
-      await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: SITE_URL,
-          data: {
-            full_name: name
-          }
-        }
-      });
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: name },
+        emailRedirectTo: SITE_URL
+      }
+    });
 
     if (error) throw error;
 
@@ -455,372 +641,440 @@ $("registerForm").addEventListener("submit", async event => {
       currentUser = data.user;
       await loadDashboard();
     } else {
-      message(
+      setMessage(
         "registerMessage",
-        "Registration submitted. Please check your email and confirm your account before logging in.",
+        "Registration submitted. Check your email to confirm your account, then return here to sign in.",
         "success"
       );
     }
-
   } catch (error) {
-    message("registerMessage", error.message, "error");
+    setMessage("registerMessage", error.message, "error");
   } finally {
-    setBusy("registerButton", false,
-      "Create Account", "Creating account...");
+    button.disabled = false;
+    button.textContent =
+      translated("Create account", "إنشاء حساب");
   }
 });
 
-/* ========================================
-   NAVIGATION
-======================================== */
+/* ==========================================
+   LOGIN
+   ========================================== */
 
-$("showRegister").addEventListener("click", () => {
-  $("registerForm").reset();
-  clearMessage("registerMessage");
-  showPanel("registerPanel");
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!db) return;
+
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+
+  const button = $("loginButton");
+  button.disabled = true;
+  setMessage("loginMessage", "Signing in...");
+
+  try {
+    const { data, error } =
+      await db.auth.signInWithPassword({ email, password });
+
+    if (error) throw error;
+
+    currentUser = data.user;
+    await loadDashboard();
+  } catch (error) {
+    setMessage("loginMessage", error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = translated("Sign in", "دخول");
+  }
 });
 
-$("backToLogin").addEventListener("click", () => {
-  clearMessage("loginMessage");
-  showPanel("loginPanel");
-});
-
-/* ========================================
+/* ==========================================
    DASHBOARD
-======================================== */
+   ========================================== */
 
 async function loadDashboard() {
-  const { data, error } =
-    await supabaseClient.auth.getSession();
+  if (!db) return;
 
-  if (error) throw error;
+  const { data, error } = await db.auth.getSession();
 
-  if (!data.session) {
+  if (error) {
+    setMessage("loginMessage", error.message, "error");
+    return;
+  }
+
+  const session = data.session;
+
+  if (!session) {
     currentUser = null;
     showPanel("loginPanel");
     return;
   }
 
-  currentUser = data.session.user;
+  currentUser = session.user;
 
-  const name =
-    currentUser.user_metadata?.full_name || "User";
-
-  $("userName").textContent = name;
   $("userEmail").textContent = currentUser.email || "";
+
+  $("userName").textContent =
+    currentUser.user_metadata?.full_name ||
+    currentUser.email ||
+    "HawarSawar user";
 
   showPanel("dashboardPanel");
 
   await loadPhoneNumbers();
 }
 
-/* ========================================
-   PHONE NUMBER VALIDATION
-======================================== */
+$("refreshButton").addEventListener("click", loadDashboard);
 
-function normaliseQatarPhone(value) {
-  let number = value.trim().replace(/[\s()-]/g, "");
+/* ==========================================
+   PHONE NUMBER NORMALISATION
+   ========================================== */
 
-  if (/^974[0-9]{8}$/.test(number)) {
-    number = "+" + number;
-  }
+function normaliseQatarNumber(value) {
+  let number = value.replace(/[\s-]/g, "");
 
   if (/^[0-9]{8}$/.test(number)) {
     number = "+974" + number;
+  } else if (/^974[0-9]{8}$/.test(number)) {
+    number = "+" + number;
   }
 
   if (!/^\+974[0-9]{8}$/.test(number)) {
-    throw new Error(
-      "Enter a valid Qatar number: +974 followed by eight digits."
-    );
+    return null;
   }
 
   return number;
 }
 
-/* ========================================
-   LOAD PERSONAL NUMBERS
-======================================== */
+/* ==========================================
+   LOAD PERSONAL PHONE NUMBERS
+   ========================================== */
 
 async function loadPhoneNumbers() {
-  const list = $("phoneList");
-
   if (!currentUser) return;
 
-  list.textContent = "Loading phone numbers...";
+  const { data, error } = await db
+    .from("user_phone_numbers")
+    .select("id, phone_number, is_primary, verified_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
 
-  try {
-    const { data, error } = await supabaseClient
-      .from("user_phone_numbers")
-      .select("id, phone_number, is_primary, verified_at, created_at")
-      .eq("user_id", currentUser.id)
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    list.replaceChildren();
-
-    if (!data || data.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "muted";
-      empty.textContent = "No phone numbers added yet.";
-      list.appendChild(empty);
-      return;
-    }
-
-    data.forEach(phone => {
-      const item = document.createElement("div");
-      item.className = "phone-item";
-
-      const details = document.createElement("div");
-
-      const number = document.createElement("div");
-      number.className = "phone-number";
-      number.textContent = phone.phone_number;
-
-      const primary = document.createElement("span");
-      primary.className = "primary-label";
-      primary.textContent = phone.is_primary
-        ? "PRIMARY NUMBER"
-        : "SAVED NUMBER";
-
-      const verification = document.createElement("span");
-      verification.className = "muted";
-      verification.textContent = phone.verified_at
-        ? "Ownership verified"
-        : "Not yet verified";
-
-      details.append(number, primary, verification);
-
-      const controls = document.createElement("div");
-      controls.className = "actions";
-
-      if (!phone.is_primary) {
-        const primaryButton = document.createElement("button");
-        primaryButton.className = "secondary";
-        primaryButton.type = "button";
-        primaryButton.textContent = "Set Primary";
-
-        primaryButton.addEventListener("click", () => {
-          setPrimaryPhone(phone.id);
-        });
-
-        controls.appendChild(primaryButton);
-      }
-
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "danger";
-      deleteButton.type = "button";
-      deleteButton.textContent = "Remove";
-
-      deleteButton.addEventListener("click", () => {
-        removePhone(phone.id);
-      });
-
-      controls.appendChild(deleteButton);
-
-      item.append(details, controls);
-      list.appendChild(item);
-    });
-
-  } catch (error) {
-    list.textContent = "Could not load numbers: " + error.message;
-  }
-}
-
-/* ========================================
-   ADD PHONE NUMBER
-======================================== */
-
-$("phoneForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  clearMessage("phoneMessage");
-
-  if (!currentUser) {
-    message("phoneMessage",
-      "Please log in again.", "error");
+  if (error) {
+    setMessage("phoneMessage", error.message, "error");
     return;
   }
 
-  setBusy("addPhoneButton", true,
-    "+ Add Phone Number", "Adding...");
+  const list = $("phoneList");
+  list.innerHTML = "";
 
-  try {
-    const phone = normaliseQatarPhone(
-      $("phoneNumber").value
-    );
+  if (!data || data.length === 0) {
+    list.textContent =
+      translated("No phone numbers added yet.",
+                 "لم تتم إضافة أرقام هواتف بعد.");
+    return;
+  }
 
-    const { data: existing, error: checkError } =
-      await supabaseClient
-        .from("user_phone_numbers")
-        .select("id")
-        .eq("user_id", currentUser.id)
-        .eq("phone_number", phone)
-        .maybeSingle();
+  data.forEach(phone => {
+    const item = document.createElement("div");
+    item.className = "phone-item";
 
-    if (checkError) throw checkError;
+    const details = document.createElement("div");
 
-    if (existing) {
-      throw new Error("This phone number is already saved.");
+    const number = document.createElement("strong");
+    number.textContent = phone.phone_number;
+    details.appendChild(number);
+
+    const info = document.createElement("div");
+    info.className = "small";
+
+    info.textContent = phone.is_primary
+      ? translated("Primary number", "الرقم الأساسي")
+      : translated("Additional number", "رقم إضافي");
+
+    details.appendChild(info);
+
+    const verification = document.createElement("div");
+    verification.className = "small";
+    verification.textContent = phone.verified_at
+      ? translated("Verification recorded", "تم تسجيل التحقق")
+      : translated("Not verified", "غير متحقق منه");
+
+    details.appendChild(verification);
+
+    const actions = document.createElement("div");
+    actions.className = "phone-actions";
+
+    if (!phone.is_primary) {
+      const primaryButton = document.createElement("button");
+      primaryButton.className = "secondary";
+      primaryButton.type = "button";
+      primaryButton.textContent =
+        translated("Set primary", "تعيين كأساسي");
+
+      primaryButton.addEventListener("click", () => {
+        setPrimaryPhone(phone.id);
+      });
+
+      actions.appendChild(primaryButton);
     }
 
-    const { data: numbers, error: countError } =
-      await supabaseClient
-        .from("user_phone_numbers")
-        .select("id")
-        .eq("user_id", currentUser.id);
+    const removeButton = document.createElement("button");
+    removeButton.className = "danger";
+    removeButton.type = "button";
+    removeButton.textContent =
+      translated("Remove", "حذف");
 
-    if (countError) throw countError;
+    removeButton.addEventListener("click", () => {
+      removePhone(phone.id);
+    });
 
-    const makePrimary = !numbers || numbers.length === 0;
+    actions.appendChild(removeButton);
 
-    const { error } = await supabaseClient
+    item.appendChild(details);
+    item.appendChild(actions);
+    list.appendChild(item);
+  });
+}
+
+/* ==========================================
+   ADD PHONE NUMBER
+   ========================================== */
+
+$("phoneForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentUser) return;
+
+  const phone = normaliseQatarNumber(
+    $("phoneNumber").value.trim()
+  );
+
+  if (!phone) {
+    setMessage(
+      "phoneMessage",
+      "Enter a valid Qatar number, for example +974XXXXXXXX.",
+      "error"
+    );
+    return;
+  }
+
+  const button = $("addPhoneButton");
+  button.disabled = true;
+
+  try {
+    const { error } = await db
       .from("user_phone_numbers")
       .insert({
         user_id: currentUser.id,
         phone_number: phone,
-        is_primary: makePrimary
+        is_primary: false
       });
 
     if (error) throw error;
 
-    $("phoneForm").reset();
+    $("phoneNumber").value = "";
 
-    message("phoneMessage",
-      "Phone number added successfully. Ownership is not yet verified.",
-      "success");
+    setMessage(
+      "phoneMessage",
+      "Phone number added. Ownership has not been verified.",
+      "success"
+    );
 
     await loadPhoneNumbers();
-
   } catch (error) {
-    message("phoneMessage", error.message, "error");
+    setMessage("phoneMessage", error.message, "error");
   } finally {
-    setBusy("addPhoneButton", false,
-      "+ Add Phone Number", "Adding...");
+    button.disabled = false;
   }
 });
 
-/* ========================================
-   SET PRIMARY NUMBER
-======================================== */
+/* ==========================================
+   SET PRIMARY PHONE
+   ========================================== */
 
 async function setPrimaryPhone(phoneId) {
   if (!currentUser) return;
 
-  if (!confirm("Set this number as your primary number?")) {
-    return;
-  }
-
   try {
-    const { error: clearError } =
-      await supabaseClient
-        .from("user_phone_numbers")
-        .update({ is_primary: false })
-        .eq("user_id", currentUser.id);
+    const { error: clearError } = await db
+      .from("user_phone_numbers")
+      .update({ is_primary: false })
+      .eq("user_id", currentUser.id);
 
     if (clearError) throw clearError;
 
-    const { error: setError } =
-      await supabaseClient
-        .from("user_phone_numbers")
-        .update({ is_primary: true })
-        .eq("user_id", currentUser.id)
-        .eq("id", phoneId);
+    const { error: setError } = await db
+      .from("user_phone_numbers")
+      .update({ is_primary: true })
+      .eq("id", phoneId)
+      .eq("user_id", currentUser.id);
 
     if (setError) throw setError;
 
-    message("phoneMessage",
-      "Primary number updated.", "success");
-
     await loadPhoneNumbers();
-
   } catch (error) {
-    message("phoneMessage", error.message, "error");
-    await loadPhoneNumbers();
+    setMessage("phoneMessage", error.message, "error");
   }
 }
 
-/* ========================================
-   REMOVE PHONE NUMBER
-======================================== */
+/* ==========================================
+   REMOVE PHONE
+   ========================================== */
 
 async function removePhone(phoneId) {
   if (!currentUser) return;
 
-  if (!confirm("Remove this saved phone number?")) {
+  const confirmed = confirm(
+    translated(
+      "Remove this phone number?",
+      "هل تريد حذف رقم الهاتف هذا؟"
+    )
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await db
+    .from("user_phone_numbers")
+    .delete()
+    .eq("id", phoneId)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    setMessage("phoneMessage", error.message, "error");
     return;
   }
 
-  try {
-    const { error } = await supabaseClient
-      .from("user_phone_numbers")
-      .delete()
-      .eq("user_id", currentUser.id)
-      .eq("id", phoneId);
-
-    if (error) throw error;
-
-    message("phoneMessage",
-      "Phone number removed.", "success");
-
-    await loadPhoneNumbers();
-
-  } catch (error) {
-    message("phoneMessage", error.message, "error");
-  }
+  await loadPhoneNumbers();
 }
 
-/* ========================================
-   REFRESH AND LOGOUT
-======================================== */
+/* ==========================================
+   INTERNAL DRAFTS
+   Stored in current browser session only
+   ========================================== */
 
-$("refreshButton").addEventListener("click", async () => {
-  try {
-    await loadDashboard();
-    message("dashboardMessage",
-      "Dashboard refreshed.", "success");
-  } catch (error) {
-    message("dashboardMessage", error.message, "error");
+$("saveDraftButton").addEventListener("click", () => {
+  const title = $("draftTitle").value.trim();
+  const message = $("draftMessage").value.trim();
+
+  if (!title || !message) {
+    setMessage(
+      "draftStatus",
+      "Enter both a title and a message.",
+      "error"
+    );
+    return;
   }
+
+  drafts.push({
+    title,
+    message,
+    created: new Date().toLocaleString()
+  });
+
+  $("draftTitle").value = "";
+  $("draftMessage").value = "";
+
+  setMessage(
+    "draftStatus",
+    "Draft saved in this browser session only. It was not sent.",
+    "success"
+  );
+
+  renderDrafts();
 });
+
+$("clearDraftButton").addEventListener("click", () => {
+  $("draftTitle").value = "";
+  $("draftMessage").value = "";
+  setMessage("draftStatus", "");
+});
+
+function renderDrafts() {
+  const list = $("draftList");
+  list.innerHTML = "";
+
+  drafts.forEach((draft, index) => {
+    const item = document.createElement("div");
+    item.className = "draft-item";
+
+    const content = document.createElement("div");
+
+    const heading = document.createElement("strong");
+    heading.textContent = draft.title;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = draft.message;
+
+    const date = document.createElement("div");
+    date.className = "small";
+    date.textContent = draft.created;
+
+    content.appendChild(heading);
+    content.appendChild(paragraph);
+    content.appendChild(date);
+
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.type = "button";
+    remove.textContent = translated("Delete", "حذف");
+
+    remove.addEventListener("click", () => {
+      drafts.splice(index, 1);
+      renderDrafts();
+    });
+
+    item.appendChild(content);
+    item.appendChild(remove);
+    list.appendChild(item);
+  });
+}
+
+/* ==========================================
+   LOGOUT
+   ========================================== */
 
 $("logoutButton").addEventListener("click", async () => {
-  try {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) throw error;
+  if (!db) return;
 
-    currentUser = null;
-    showPanel("loginPanel");
-    $("loginForm").reset();
+  const { error } = await db.auth.signOut();
 
-  } catch (error) {
-    message("dashboardMessage", error.message, "error");
+  if (error) {
+    setMessage("dashboardMessage", error.message, "error");
+    return;
   }
+
+  currentUser = null;
+  showPanel("loginPanel");
 });
 
-/* ========================================
+/* ==========================================
    AUTHENTICATION STATE
-======================================== */
+   ========================================== */
 
 async function startApplication() {
+  if (!initialiseSupabase()) return;
+
   try {
-    initialiseSupabase();
+    const { data, error } = await db.auth.getSession();
 
-    supabaseClient.auth.onAuthStateChange(
-      (event, session) => {
-        if (event === "SIGNED_OUT") {
-          currentUser = null;
-          showPanel("loginPanel");
-        }
+    if (error) throw error;
+
+    if (data.session) {
+      currentUser = data.session.user;
+      await loadDashboard();
+    } else {
+      showPanel("loginPanel");
+    }
+
+    db.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session) {
+        currentUser = null;
+        showPanel("loginPanel");
       }
-    );
-
-    await loadDashboard();
+    });
 
   } catch (error) {
-    showPanel("loginPanel");
-    message("loginMessage",
-      "Application error: " + error.message, "error");
+    setMessage("loginMessage", error.message, "error");
   }
 }
 
