@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,16 +44,8 @@ header {
   gap:15px;
   flex-wrap:wrap;
 }
-.brand {
-  font-size:25px;
-  font-weight:900;
-  letter-spacing:2px;
-}
-.subtitle {
-  color:#eadde3;
-  font-size:13px;
-  margin-top:4px;
-}
+.brand {font-size:25px;font-weight:900;letter-spacing:2px}
+.subtitle {color:#eadde3;font-size:13px;margin-top:4px}
 button {
   border:0;
   border-radius:9px;
@@ -64,17 +57,10 @@ button {
 }
 button:hover {opacity:.9}
 button:disabled {opacity:.45;cursor:not-allowed}
-button.secondary {
-  background:#eee8ec;
-  color:var(--burgundy);
-}
+button.secondary {background:#eee8ec;color:var(--burgundy)}
 button.danger {background:#a52b36}
 button.gold {background:var(--gold);color:#281b0b}
-main {
-  max-width:1100px;
-  margin:25px auto;
-  padding:0 16px 45px;
-}
+main {max-width:1100px;margin:25px auto;padding:0 16px 45px}
 .card {
   background:white;
   border:1px solid var(--border);
@@ -83,11 +69,7 @@ main {
   margin-bottom:18px;
   box-shadow:0 3px 14px #35101f08;
 }
-.card h2 {
-  margin:0 0 15px;
-  color:var(--burgundy);
-  font-size:19px;
-}
+.card h2 {margin:0 0 15px;color:var(--burgundy);font-size:19px}
 h3 {font-size:15px;margin:18px 0 9px}
 p {line-height:1.55}
 .small {font-size:12px;color:var(--muted)}
@@ -101,7 +83,7 @@ input,textarea,select {
   font:inherit;
   background:white;
 }
-textarea {min-height:105px;resize:vertical}
+textarea {min-height:95px;resize:vertical}
 label {font-size:13px;font-weight:700}
 .form-row {display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .actions {display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
@@ -109,23 +91,14 @@ label {font-size:13px;font-weight:700}
 .message {font-size:13px;margin-top:10px;min-height:18px}
 .success {color:var(--green)}
 .error {color:var(--red)}
-.grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:14px;
-}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .stat {
   border:1px solid var(--border);
   border-radius:12px;
   padding:16px;
   background:#fff;
 }
-.stat strong {
-  display:block;
-  color:var(--burgundy);
-  font-size:20px;
-  margin-bottom:5px;
-}
+.stat strong {display:block;color:var(--burgundy);font-size:20px;margin-bottom:5px}
 .status {
   display:inline-block;
   border-radius:30px;
@@ -151,15 +124,6 @@ label {font-size:13px;font-weight:700}
 }
 .phone-actions {display:flex;gap:6px;flex-wrap:wrap}
 .phone-actions button {padding:8px 10px;font-size:12px}
-.checkline {
-  display:flex;
-  gap:10px;
-  align-items:flex-start;
-  margin:12px 0;
-  font-size:14px;
-  font-weight:500;
-}
-.checkline input {width:auto;margin:3px 0}
 .notice {
   border-left:4px solid var(--gold);
   background:#fff9eb;
@@ -176,14 +140,20 @@ label {font-size:13px;font-weight:700}
   font-size:13px;
   line-height:1.5;
 }
-footer {
-  text-align:center;
-  color:var(--muted);
-  font-size:12px;
-  padding:20px;
+.checkline {
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  margin:12px 0;
+  font-size:14px;
+  font-weight:500;
 }
+.checkline input {width:auto;margin:3px 0}
+footer {text-align:center;color:var(--muted);font-size:12px;padding:20px}
 [dir="rtl"] {text-align:right}
-[dir="rtl"] .notice,[dir="rtl"] .warning {border-left:0;border-right:4px solid var(--gold)}
+[dir="rtl"] .notice,[dir="rtl"] .warning {
+  border-left:0;border-right:4px solid var(--gold)
+}
 [dir="rtl"] .warning {border-right-color:var(--red)}
 @media(max-width:650px) {
   .grid,.form-row {grid-template-columns:1fr}
@@ -200,13 +170,11 @@ footer {
     <div>
       <div class="brand">HAWARSAWAR 🇶🇦</div>
       <div class="subtitle" data-en="Internal Alert Coordination Platform"
-           data-ar="منصة التنسيق الداخلي للتنبيهات">
+        data-ar="منصة التنسيق الداخلي للتنبيهات">
         Internal Alert Coordination Platform
       </div>
     </div>
-    <div class="actions">
-      <button class="gold" id="languageButton" type="button">العربية</button>
-    </div>
+    <button class="gold" id="languageButton" type="button">العربية</button>
   </div>
 </header>
 
@@ -222,7 +190,7 @@ footer {
     <label data-en="Password" data-ar="كلمة المرور">Password</label>
     <input id="loginPassword" type="password" autocomplete="current-password" required>
 
-    <button id="loginButton" type="submit" data-en="Sign in" data-ar="دخول">Sign in</button>
+    <button id="loginButton" type="submit">Sign in</button>
   </form>
   <div id="loginMessage" class="message"></div>
   <p class="small">
@@ -303,42 +271,91 @@ footer {
     </div>
   </div>
 
-  <section class="card">
-    <h2 data-en="Government and carrier review" data-ar="مراجعة الجهات الحكومية ومشغل الاتصالات">
-      Government and carrier review
+  <!-- GOVERNMENT AUTHORITY MODULE -->
+  <section class="card" id="governmentModule">
+    <h2 data-en="🏛️ Government Authority" data-ar="🏛️ الجهة الحكومية">
+      🏛️ Government Authority
     </h2>
+    <p data-en="Track the official government approval process for HawarSawar."
+      data-ar="متابعة عملية الموافقة الحكومية الرسمية لمشروع حوارسوار.">
+      Track the official government approval process for HawarSawar.
+    </p>
 
-    <div class="form-row">
-      <div>
-        <h3 data-en="Government authorisation" data-ar="الموافقة الحكومية">
-          Government authorisation
-        </h3>
-        <span class="status pending"
-          data-en="Not yet obtained" data-ar="لم يتم الحصول عليها">
-          Not yet obtained
-        </span>
-      </div>
-      <div>
-        <h3 data-en="Vodafone Qatar integration" data-ar="تكامل فودافون قطر">
-          Vodafone Qatar integration
-        </h3>
-        <span class="status pending"
-          data-en="Not connected" data-ar="غير متصل">
-          Not connected
-        </span>
-      </div>
-    </div>
+    <label data-en="Approval status" data-ar="حالة الموافقة">Approval status</label>
+    <select id="governmentStatus">
+      <option value="Not requested">Not requested</option>
+      <option value="Request prepared">Request prepared</option>
+      <option value="Under review">Under review</option>
+      <option value="Approved">Approved — evidence required</option>
+      <option value="Rejected">Rejected</option>
+    </select>
 
-    <div class="notice" style="margin-top:16px">
-      <strong data-en="Important:" data-ar="مهم:">Important:</strong>
-      <span data-en="HawarSawar is currently an internal coordination prototype. Genuine public emergency alerts require formal government approval, an authorised telecom integration and approved technical credentials."
-        data-ar="حوارسوار حالياً نموذج أولي للتنسيق الداخلي. تتطلب تنبيهات الطوارئ العامة موافقة حكومية رسمية وتكاملاً معتمداً مع شركة الاتصالات وبيانات اعتماد تقنية مصرحاً بها.">
-        HawarSawar is currently an internal coordination prototype. Genuine public emergency alerts require formal government approval, an authorised telecom integration and approved technical credentials.
-      </span>
-    </div>
+    <label data-en="Official reference number"
+      data-ar="رقم المرجع الرسمي">Official reference number</label>
+    <input id="governmentReference" maxlength="100"
+      placeholder="Enter reference if provided">
+
+    <label data-en="Review notes" data-ar="ملاحظات المراجعة">Review notes</label>
+    <textarea id="governmentNotes" maxlength="2000"
+      placeholder="Non-confidential project review notes"></textarea>
+
+    <button type="button" id="saveGovernment"
+      data-en="Save government review" data-ar="حفظ مراجعة الجهة الحكومية">
+      Save government review
+    </button>
+    <div id="governmentResult" class="message"></div>
   </section>
 
-  <!-- PHONE NUMBERS -->
+  <!-- VODAFONE QATAR MODULE -->
+  <section class="card" id="vodafoneModule">
+    <h2 data-en="📡 Vodafone Qatar Integration"
+      data-ar="📡 تكامل فودافون قطر">
+      📡 Vodafone Qatar Integration
+    </h2>
+    <p data-en="Track official carrier partnership and technical integration progress."
+      data-ar="متابعة تقدم الشراكة الرسمية مع مشغل الاتصالات والتكامل التقني.">
+      Track official carrier partnership and technical integration progress.
+    </p>
+
+    <label data-en="Integration status" data-ar="حالة التكامل">
+      Integration status
+    </label>
+    <select id="vodafoneStatus">
+      <option value="Not requested">Not requested</option>
+      <option value="Contact prepared">Contact request prepared</option>
+      <option value="Under review">Under review</option>
+      <option value="API documentation received">API documentation received</option>
+      <option value="Sandbox testing authorised">Sandbox testing authorised</option>
+      <option value="Approved">Approved — evidence required</option>
+    </select>
+
+    <label data-en="Official request reference"
+      data-ar="مرجع الطلب الرسمي">Official request reference</label>
+    <input id="vodafoneReference" maxlength="100"
+      placeholder="Enter reference if provided">
+
+    <label data-en="Integration notes" data-ar="ملاحظات التكامل">
+      Integration notes
+    </label>
+    <textarea id="vodafoneNotes" maxlength="2000"
+      placeholder="Non-confidential integration notes"></textarea>
+
+    <button type="button" id="saveVodafone"
+      data-en="Save Vodafone review" data-ar="حفظ مراجعة فودافون">
+      Save Vodafone review
+    </button>
+    <div id="vodafoneResult" class="message"></div>
+  </section>
+
+  <div class="notice">
+    <strong data-en="Important:" data-ar="مهم:">Important:</strong>
+    <span data-en="These two forms are local session tracking tools. They do not contact the government or Vodafone, submit applications, or grant approval."
+      data-ar="هذان النموذجان مخصصان لمتابعة المعلومات محلياً خلال الجلسة. ولا يتصلان بالحكومة أو فودافون ولا يقدمان طلبات أو يمنحان الموافقة.">
+      These two forms are local session tracking tools. They do not contact the government or Vodafone, submit applications, or grant approval.
+    </span>
+  </div>
+
+  <!-- PERSONAL PHONE NUMBERS -->
   <section class="card">
     <h2 data-en="My Qatar phone numbers" data-ar="أرقام هواتفي في قطر">
       My Qatar phone numbers
@@ -391,8 +408,7 @@ footer {
       placeholder="Example: Internal safety notice">
 
     <label data-en="Draft message" data-ar="نص المسودة">Draft message</label>
-    <textarea id="draftMessage"
-      maxlength="2000"
+    <textarea id="draftMessage" maxlength="2000"
       placeholder="Write an internal draft for review..."></textarea>
 
     <div class="actions">
@@ -414,7 +430,7 @@ footer {
     </p>
   </section>
 
-  <!-- CHECKLIST -->
+  <!-- PROJECT CHECKLIST -->
   <section class="card">
     <h2 data-en="Project readiness checklist"
       data-ar="قائمة جاهزية المشروع">Project readiness checklist</h2>
@@ -466,6 +482,7 @@ footer {
     </p>
   </section>
 
+  <!-- PUBLIC TRANSMISSION -->
   <section class="card">
     <h2 data-en="Public emergency transmission"
       data-ar="إرسال تنبيهات الطوارئ العامة">
@@ -514,7 +531,7 @@ let currentLanguage = "en";
 let drafts = [];
 
 /* ==========================================
-   ELEMENT HELPERS
+   HELPERS
    ========================================== */
 
 const $ = id => document.getElementById(id);
@@ -536,12 +553,11 @@ function translated(en, ar) {
 }
 
 /* ==========================================
-   LANGUAGE SWITCHING
+   LANGUAGE
    ========================================== */
 
 function setLanguage(language) {
   currentLanguage = language;
-
   document.documentElement.lang = language;
   document.documentElement.dir =
     language === "ar" ? "rtl" : "ltr";
@@ -564,7 +580,7 @@ $("languageButton").addEventListener("click", () => {
 });
 
 /* ==========================================
-   SUPABASE INITIALISATION
+   SUPABASE
    ========================================== */
 
 function initialiseSupabase() {
@@ -605,7 +621,6 @@ $("backToLogin").addEventListener("click", () => {
 
 $("registerForm").addEventListener("submit", async event => {
   event.preventDefault();
-
   if (!db) return;
 
   const name = $("registerName").value.trim();
@@ -623,7 +638,6 @@ $("registerForm").addEventListener("submit", async event => {
 
   const button = $("registerButton");
   button.disabled = true;
-  button.textContent = "Creating account...";
 
   try {
     const { data, error } = await db.auth.signUp({
@@ -651,8 +665,6 @@ $("registerForm").addEventListener("submit", async event => {
     setMessage("registerMessage", error.message, "error");
   } finally {
     button.disabled = false;
-    button.textContent =
-      translated("Create account", "إنشاء حساب");
   }
 });
 
@@ -662,7 +674,6 @@ $("registerForm").addEventListener("submit", async event => {
 
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
-
   if (!db) return;
 
   const email = $("loginEmail").value.trim();
@@ -684,7 +695,6 @@ $("loginForm").addEventListener("submit", async event => {
     setMessage("loginMessage", error.message, "error");
   } finally {
     button.disabled = false;
-    button.textContent = translated("Sign in", "دخول");
   }
 });
 
@@ -702,32 +712,62 @@ async function loadDashboard() {
     return;
   }
 
-  const session = data.session;
-
-  if (!session) {
+  if (!data.session) {
     currentUser = null;
     showPanel("loginPanel");
     return;
   }
 
-  currentUser = session.user;
+  currentUser = data.session.user;
 
   $("userEmail").textContent = currentUser.email || "";
-
   $("userName").textContent =
     currentUser.user_metadata?.full_name ||
     currentUser.email ||
     "HawarSawar user";
 
   showPanel("dashboardPanel");
-
   await loadPhoneNumbers();
 }
 
 $("refreshButton").addEventListener("click", loadDashboard);
 
 /* ==========================================
-   PHONE NUMBER NORMALISATION
+   GOVERNMENT AND VODAFONE REVIEW FORMS
+   Local session only; no official submission
+   ========================================== */
+
+function saveReview(prefix, resultId) {
+  const status = $(prefix + "Status").value;
+  const reference = $(prefix + "Reference").value.trim();
+  const notes = $(prefix + "Notes").value.trim();
+
+  // These values are deliberately not treated as verified approval.
+  // They are only retained in the current page session.
+  window[prefix + "ReviewDraft"] = {
+    status,
+    reference,
+    notes,
+    updatedAt: new Date().toISOString()
+  };
+
+  setMessage(
+    resultId,
+    "Review details saved in this page session only. No application was submitted and no approval was granted.",
+    "success"
+  );
+}
+
+$("saveGovernment").addEventListener("click", () => {
+  saveReview("government", "governmentResult");
+});
+
+$("saveVodafone").addEventListener("click", () => {
+  saveReview("vodafone", "vodafoneResult");
+});
+
+/* ==========================================
+   QATAR PHONE NUMBER NORMALISATION
    ========================================== */
 
 function normaliseQatarNumber(value) {
@@ -739,11 +779,7 @@ function normaliseQatarNumber(value) {
     number = "+" + number;
   }
 
-  if (!/^\+974[0-9]{8}$/.test(number)) {
-    return null;
-  }
-
-  return number;
+  return /^\+974[0-9]{8}$/.test(number) ? number : null;
 }
 
 /* ==========================================
@@ -768,9 +804,10 @@ async function loadPhoneNumbers() {
   list.innerHTML = "";
 
   if (!data || data.length === 0) {
-    list.textContent =
-      translated("No phone numbers added yet.",
-                 "لم تتم إضافة أرقام هواتف بعد.");
+    list.textContent = translated(
+      "No phone numbers added yet.",
+      "لم تتم إضافة أرقام هواتف بعد."
+    );
     return;
   }
 
@@ -786,11 +823,9 @@ async function loadPhoneNumbers() {
 
     const info = document.createElement("div");
     info.className = "small";
-
     info.textContent = phone.is_primary
       ? translated("Primary number", "الرقم الأساسي")
       : translated("Additional number", "رقم إضافي");
-
     details.appendChild(info);
 
     const verification = document.createElement("div");
@@ -798,7 +833,6 @@ async function loadPhoneNumbers() {
     verification.textContent = phone.verified_at
       ? translated("Verification recorded", "تم تسجيل التحقق")
       : translated("Not verified", "غير متحقق منه");
-
     details.appendChild(verification);
 
     const actions = document.createElement("div");
@@ -821,8 +855,7 @@ async function loadPhoneNumbers() {
     const removeButton = document.createElement("button");
     removeButton.className = "danger";
     removeButton.type = "button";
-    removeButton.textContent =
-      translated("Remove", "حذف");
+    removeButton.textContent = translated("Remove", "حذف");
 
     removeButton.addEventListener("click", () => {
       removePhone(phone.id);
@@ -842,7 +875,6 @@ async function loadPhoneNumbers() {
 
 $("phoneForm").addEventListener("submit", async event => {
   event.preventDefault();
-
   if (!currentUser) return;
 
   const phone = normaliseQatarNumber(
@@ -924,14 +956,10 @@ async function setPrimaryPhone(phoneId) {
 async function removePhone(phoneId) {
   if (!currentUser) return;
 
-  const confirmed = confirm(
-    translated(
-      "Remove this phone number?",
-      "هل تريد حذف رقم الهاتف هذا؟"
-    )
-  );
-
-  if (!confirmed) return;
+  if (!confirm(translated(
+    "Remove this phone number?",
+    "هل تريد حذف رقم الهاتف هذا؟"
+  ))) return;
 
   const { error } = await db
     .from("user_phone_numbers")
@@ -949,7 +977,7 @@ async function removePhone(phoneId) {
 
 /* ==========================================
    INTERNAL DRAFTS
-   Stored in current browser session only
+   Current page session only
    ========================================== */
 
 $("saveDraftButton").addEventListener("click", () => {
@@ -957,11 +985,7 @@ $("saveDraftButton").addEventListener("click", () => {
   const message = $("draftMessage").value.trim();
 
   if (!title || !message) {
-    setMessage(
-      "draftStatus",
-      "Enter both a title and a message.",
-      "error"
-    );
+    setMessage("draftStatus", "Enter both a title and a message.", "error");
     return;
   }
 
@@ -1048,7 +1072,7 @@ $("logoutButton").addEventListener("click", async () => {
 });
 
 /* ==========================================
-   AUTHENTICATION STATE
+   APPLICATION START
    ========================================== */
 
 async function startApplication() {
