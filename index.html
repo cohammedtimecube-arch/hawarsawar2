@@ -12,23 +12,19 @@
         }
         body {
             margin: 0;
-            min-height: 100vh;
-            font-family: Arial, sans-serif;
             background: #f5f2f3;
             color: #292329;
+            font-family: Arial, sans-serif;
         }
         header {
             background: #681c38;
             color: white;
-            padding: 20px;
             text-align: center;
+            padding: 24px 15px;
         }
         header h1 {
             margin: 0;
-            letter-spacing: 1px;
-        }
-        header p {
-            margin-bottom: 0;
+            letter-spacing: 2px;
         }
         main {
             width: min(92%, 650px);
@@ -39,57 +35,53 @@
             padding: 28px;
             border-radius: 14px;
             box-shadow: 0 4px 20px #00000012;
-            margin-bottom: 20px;
+        }
+        .hidden {
+            display: none !important;
         }
         h2 {
             color: #681c38;
-            margin-top: 0;
         }
         label {
             display: block;
-            margin: 14px 0 6px;
+            margin: 16px 0 7px;
             font-weight: bold;
         }
-        input, textarea, select {
+        input, select, textarea {
             width: 100%;
             padding: 13px;
             border: 1px solid #ccc;
             border-radius: 7px;
             font-size: 16px;
+            background: white;
         }
         textarea {
             min-height: 110px;
-            resize: vertical;
         }
         button {
             width: 100%;
-            padding: 13px;
-            margin-top: 15px;
+            padding: 14px;
+            margin-top: 16px;
+            border: none;
+            border-radius: 7px;
             background: #681c38;
             color: white;
-            border: 0;
-            border-radius: 7px;
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
         }
-        button:disabled {
-            opacity: 0.6;
-            cursor: wait;
-        }
-        .secondary {
+        button.secondary {
             background: #eee7ea;
             color: #681c38;
         }
-        .message {
-            margin-top: 15px;
-            padding: 12px;
-            border-radius: 7px;
-            background: #f5f0f2;
-            overflow-wrap: anywhere;
+        button:disabled {
+            opacity: .6;
         }
-        .hidden {
-            display: none !important;
+        .message {
+            padding: 12px;
+            margin-top: 15px;
+            border-radius: 7px;
+            overflow-wrap: anywhere;
         }
         footer {
             text-align: center;
@@ -105,22 +97,26 @@
     <p>Internal Alert Coordination Platform</p>
 </header>
 <main>
-    <!-- LOGIN -->
+    <!-- LOGIN PANEL -->
     <section id="loginPanel" class="panel">
-        <h2>Welcome Back</h2>
-        <p>Sign in to your HawarSawar account.</p>
+        <h2>Login</h2>
+        <p>Welcome to HawarSawar.</p>
         <form id="loginForm">
             <label for="loginEmail">Email address</label>
             <input
                 id="loginEmail"
+                name="email"
                 type="email"
+                placeholder="Enter your email address"
                 autocomplete="email"
                 required
             >
             <label for="loginPassword">Password</label>
             <input
                 id="loginPassword"
+                name="password"
                 type="password"
+                placeholder="Enter your password"
                 autocomplete="current-password"
                 required
             >
@@ -128,16 +124,12 @@
                 Login
             </button>
         </form>
-        <button
-            id="showRegister"
-            class="secondary"
-            type="button"
-        >
+        <button id="showRegister" class="secondary" type="button">
             Create Account
         </button>
         <div id="authMessage" class="message" role="status"></div>
     </section>
-    <!-- REGISTRATION -->
+    <!-- REGISTRATION PANEL -->
     <section id="registerPanel" class="panel hidden">
         <h2>Create Account</h2>
         <p>Register for internal platform access.</p>
@@ -145,34 +137,36 @@
             <label for="registerName">Full name</label>
             <input
                 id="registerName"
+                name="fullName"
                 type="text"
+                placeholder="Enter your full name"
                 autocomplete="name"
                 required
             >
             <label for="registerEmail">Email address</label>
             <input
                 id="registerEmail"
+                name="email"
                 type="email"
+                placeholder="Enter your email address"
                 autocomplete="email"
                 required
             >
-            <label for="registerPassword">Password</label>
+            <label for="registerPassword">Create password</label>
             <input
                 id="registerPassword"
+                name="password"
                 type="password"
+                placeholder="Create a password"
                 minlength="8"
                 autocomplete="new-password"
                 required
             >
             <button id="registerButton" type="submit">
-                Register
+                Create Account
             </button>
         </form>
-        <button
-            id="showLogin"
-            class="secondary"
-            type="button"
-        >
+        <button id="showLogin" class="secondary" type="button">
             Back to Login
         </button>
     </section>
@@ -180,20 +174,16 @@
     <section id="dashboard" class="panel hidden">
         <h2>HawarSawar Dashboard</h2>
         <p id="welcomeMessage">
-            Welcome to the internal coordination dashboard.
+            Welcome to the internal dashboard.
         </p>
-        <button
-            id="logoutButton"
-            class="secondary"
-            type="button"
-        >
+        <button id="logoutButton" class="secondary" type="button">
             Logout
         </button>
-        <hr style="margin:25px 0;border:0;border-top:1px solid #ddd;">
-        <h2>Alert Draft</h2>
+        <hr>
+        <h2>Internal Alert Draft</h2>
         <p>
-            Prepare an internal draft for review.
-            This form does not transmit public alerts.
+            Create a draft for internal review.
+            This feature does not transmit public alerts.
         </p>
         <label for="alertTitle">Draft title</label>
         <input
@@ -204,7 +194,7 @@
         <label for="alertBody">Draft message</label>
         <textarea
             id="alertBody"
-            placeholder="Enter the draft message"
+            placeholder="Enter draft message"
         ></textarea>
         <label for="alertPriority">Priority</label>
         <select id="alertPriority">
@@ -222,9 +212,9 @@
 <footer>
     HawarSawar Internal Coordination Platform
     <br>
-    Draft and review environment — no public alert transmission.
+    Internal draft and review only.
 </footer>
-<!-- SUPABASE AND APPLICATION SCRIPTS -->
+<!-- LOAD DEPENDENCIES IN ORDER -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase/config.js"></script>
 <script src="supabase/auth.js"></script>
