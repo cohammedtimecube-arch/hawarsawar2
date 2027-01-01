@@ -94,50 +94,65 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 }
 .integration-box h3 { margin:0 0 9px; }
 .integration-box p {
-  font-size:13px; color:var(--muted); margin:8px 0;
+  font-size:13px;
+  color:var(--muted);
+  margin:8px 0;
 }
 .integration-status {
-  display:inline-block; padding:5px 10px;
-  border-radius:20px; font-size:12px; font-weight:650;
-  background:#f0edf0; color:var(--dark);
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:650;
+  background:#f0edf0;
+  color:var(--dark);
 }
 .integration-status.pending { background:#fff3d8; color:#805500; }
 .integration-status.offline { background:#fbe7e8; color:#a52b36; }
 .integration-status.available { background:#e6f5ed; color:#187447; }
+.integration-status.simulated { background:#eee9ff; color:#59418a; }
 .integration-status.unknown { background:#eee; color:#555; }
 .integration-icon { font-size:24px; margin-bottom:9px; }
 .test-alert {
-  border:1px dashed var(--gold); background:#fffaf0;
-  padding:15px; border-radius:12px; margin-top:15px;
+  border:1px dashed var(--gold);
+  background:#fffaf0;
+  padding:15px;
+  border-radius:12px;
+  margin-top:15px;
 }
 .test-alert h3 { margin-top:0; }
 #simulationOutput { margin-top:12px; }
 .simulation-banner {
-  background:#fff3d8; border:1px solid var(--gold);
-  border-radius:10px; padding:15px; color:#563c12;
+  background:#fff3d8;
+  border:1px solid var(--gold);
+  border-radius:10px;
+  padding:15px;
+  color:#563c12;
 }
-.simulation-banner strong { display:block; margin-bottom:7px; }
-.record-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:12px;
+.simulation-banner strong {
+  display:block;
+  margin-bottom:7px;
 }
-.record-grid .item { margin:0; }
 footer {
-  text-align:center; color:var(--muted);
-  font-size:12px; padding:20px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:20px;
 }
 </style>
 </head>
 
 <body>
+
 <header>
   <div class="header-inner">
     <div>
       <div class="brand">HAWARSAWAR</div>
       <div class="subtitle">Internal Alert Coordination Platform</div>
     </div>
-    <div class="top-actions"><span>🇶🇦 QATAR</span></div>
+    <div class="top-actions">
+      <span>🇶🇦 QATAR</span>
+    </div>
   </div>
 </header>
 
@@ -148,300 +163,441 @@ footer {
   <form id="loginForm">
     <label for="loginEmail">Email</label>
     <input id="loginEmail" type="email" autocomplete="email" required>
+
     <label for="loginPassword">Password</label>
-    <input id="loginPassword" type="password" autocomplete="current-password" required>
+    <input id="loginPassword" type="password"
+           autocomplete="current-password" required>
+
     <button id="loginButton" type="submit">Sign in</button>
   </form>
+
   <p class="muted">Don't have an account?</p>
-  <button class="secondary" id="showRegister" type="button">Create account</button>
+  <button class="secondary" id="showRegister" type="button">
+    Create account
+  </button>
   <div id="loginMessage" class="message"></div>
 </section>
 
 <section id="registerPanel" class="card hidden">
   <h2>Create account</h2>
+
   <form id="registerForm">
     <label for="registerName">Full name</label>
     <input id="registerName" autocomplete="name" required>
+
     <label for="registerEmail">Email address</label>
     <input id="registerEmail" type="email" autocomplete="email" required>
+
     <label for="registerPassword">Password</label>
-    <input id="registerPassword" type="password" minlength="8" autocomplete="new-password" required>
+    <input id="registerPassword" type="password"
+           minlength="8" autocomplete="new-password" required>
+
     <button id="registerButton" type="submit">Create account</button>
   </form>
-  <button class="secondary" id="backToLogin" type="button">Back to login</button>
+
+  <button class="secondary" id="backToLogin" type="button">
+    Back to login
+  </button>
   <div id="registerMessage" class="message"></div>
 </section>
 
 <section id="dashboardPanel" class="hidden">
 
-<div class="card">
-  <h2>HawarSawar Dashboard</h2>
-  <p>Welcome, <strong id="userName">User</strong></p>
-  <p class="muted" id="userEmail"></p>
-  <button id="refreshButton" class="secondary" type="button">Refresh records</button>
-  <button id="logoutButton" type="button">Sign out</button>
-  <div id="dashboardMessage" class="message"></div>
-</div>
+  <div class="card">
+    <h2>HawarSawar Dashboard</h2>
+    <p>Welcome, <strong id="userName">User</strong></p>
+    <p class="muted" id="userEmail"></p>
 
-<div class="card">
-  <h2>Account Authorisation</h2>
-  <p class="muted">Your assigned internal HawarSawar application roles.</p>
-  <div id="roleList">Checking assigned roles...</div>
-  <div id="roleMessage" class="message"></div>
-  <div class="notice">
-    Internal roles do not establish government authority,
-    telecom authorisation or permission to issue public emergency alerts.
-  </div>
-</div>
+    <button id="refreshButton" class="secondary" type="button">
+      Refresh records
+    </button>
 
-<div class="card" id="phoneCard">
-  <h2>🇶🇦 Personal Qatar Phone Numbers</h2>
-  <p class="muted">Manage phone numbers associated with your own account.</p>
-  <form id="phoneForm">
-    <label for="phoneNumber">Qatar phone number</label>
-    <input id="phoneNumber" type="tel" placeholder="+974XXXXXXXX" required>
-    <button id="addPhoneButton" type="submit">Add phone number</button>
-  </form>
-  <div id="phoneMessage" class="message"></div>
-  <div id="phoneList"></div>
-  <div class="notice">
-    Adding a number does not verify ownership. OTP verification has not yet been implemented.
-  </div>
-</div>
-
-<div class="card" id="cellularIntegrationCard">
-  <h2>📡 Cellular & Public Warning Integration</h2>
-  <p>
-    Internal monitoring of browser connectivity and the progress
-    of authorised cellular and public-warning integrations.
-  </p>
-  <div class="notice">
-    This dashboard does not transmit Cell Broadcast messages,
-    access mobile subscriber identities, activate eSIM profiles,
-    or connect directly to Qatar's national emergency-warning network.
-    External integration statuses must be independently verified.
+    <button id="logoutButton" type="button">Sign out</button>
+    <div id="dashboardMessage" class="message"></div>
   </div>
 
-  <h3>Connection Overview</h3>
-  <div class="integration-grid">
-    <div class="integration-box">
-      <div class="integration-icon">🌐</div>
-      <h3>Browser Connectivity</h3>
-      <span id="browserStatus" class="integration-status unknown">Checking...</span>
-      <p id="browserDetails">Checking browser network indication.</p>
-      <button type="button" class="secondary" id="checkConnectionButton">Check connection</button>
-    </div>
-    <div class="integration-box">
-      <div class="integration-icon">📱</div>
-      <h3>Device Compatibility</h3>
-      <span id="deviceStatus" class="integration-status unknown">Checking...</span>
-      <p id="deviceDetails">Checking browser capabilities.</p>
-    </div>
-    <div class="integration-box">
-      <div class="integration-icon">📲</div>
-      <h3>eSIM Integration</h3>
-      <span class="integration-status pending">Not connected</span>
-      <p>eSIM subscription and activation are managed by the mobile operator and device operating system.</p>
-    </div>
-    <div class="integration-box">
-      <div class="integration-icon">🔐</div>
-      <h3>IMEI Identification</h3>
-      <span class="integration-status unknown">Not accessible</span>
-      <p>A standard website cannot retrieve a device's IMEI. HawarSawar does not collect it.</p>
-    </div>
-    <div class="integration-box">
-      <div class="integration-icon">📡</div>
-      <h3>Telecom Integration</h3>
-      <span id="cellCarrierStatus" class="integration-status pending">Pending authorisation</span>
-      <p>Requires an approved telecommunications partnership and documented technical integration.</p>
-    </div>
-    <div class="integration-box">
-      <div class="integration-icon">🛡️</div>
-      <h3>Government Authorisation</h3>
-      <span id="cellGovernmentStatus" class="integration-status pending">Pending verification</span>
-      <p>Internal review status does not establish official approval.</p>
-    </div>
-    <div class="integration-box">
-      <div class="integration-icon">📢</div>
-      <h3>Cell Broadcast</h3>
-      <span id="cellBroadcastStatus" class="integration-status offline">Not connected</span>
-      <p>No authorised national Cell Broadcast connection is configured in this website.</p>
-    </div>
-    <div class="integration-box">
-      <div class="integration-icon">🔔</div>
-      <h3>Website Notifications</h3>
-      <span id="notificationStatus" class="integration-status unknown">Checking...</span>
-      <p id="notificationDetails">Browser notification capability.</p>
-      <button type="button" class="secondary" id="checkNotificationButton">Check notification support</button>
+  <div class="card">
+    <h2>Account Authorisation</h2>
+    <p class="muted">Your assigned internal HawarSawar application roles.</p>
+
+    <div id="roleList">Checking assigned roles...</div>
+    <div id="roleMessage" class="message"></div>
+
+    <div class="notice">
+      Internal roles do not establish government authority,
+      telecom authorisation or permission to issue public emergency alerts.
     </div>
   </div>
 
-  <h3>Device Compatibility Information</h3>
-  <div class="item">
-    <p><strong>Platform:</strong> <span id="devicePlatform">Checking...</span></p>
-    <p><strong>Browser:</strong> <span id="deviceBrowser">Checking...</span></p>
-    <p><strong>Connection indication:</strong> <span id="deviceConnection">Checking...</span></p>
-    <p><strong>Secure context:</strong> <span id="secureContext">Checking...</span></p>
+  <div class="card" id="phoneCard">
+    <h2>🇶🇦 Personal Qatar Phone Numbers</h2>
+    <p class="muted">Manage phone numbers associated with your own account.</p>
+
+    <form id="phoneForm">
+      <label for="phoneNumber">Qatar phone number</label>
+      <input id="phoneNumber" type="tel"
+             placeholder="+974XXXXXXXX" required>
+
+      <button id="addPhoneButton" type="submit">
+        Add phone number
+      </button>
+    </form>
+
+    <div id="phoneMessage" class="message"></div>
+    <div id="phoneList"></div>
+
+    <div class="notice">
+      Adding a number does not verify ownership.
+      OTP verification has not yet been implemented.
+    </div>
   </div>
 
-  <div class="notice">
-    Browser connectivity does not prove that a telecom network,
-    eSIM subscription or emergency service is working.
+  <div class="card" id="cellularIntegrationCard">
+    <h2>📡 Cellular & Public Warning Integration</h2>
+
+    <p>
+      Internal monitoring of browser connectivity and the progress
+      of authorised cellular and public-warning integrations.
+    </p>
+
+    <div class="notice">
+      <strong>Important:</strong>
+      This dashboard does not transmit Cell Broadcast messages,
+      access mobile subscriber identities, activate eSIM profiles,
+      or connect directly to Qatar's national emergency-warning network.
+      All external integration statuses must be independently verified.
+    </div>
+
+    <h3>Connection Overview</h3>
+
+    <div class="integration-grid">
+
+      <div class="integration-box">
+        <div class="integration-icon">🌐</div>
+        <h3>Browser Connectivity</h3>
+        <span id="browserStatus" class="integration-status unknown">Checking...</span>
+        <p id="browserDetails">Checking browser network indication.</p>
+        <button type="button" class="secondary" id="checkConnectionButton">
+          Check connection
+        </button>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">📱</div>
+        <h3>Device Compatibility</h3>
+        <span id="deviceStatus" class="integration-status unknown">Checking...</span>
+        <p id="deviceDetails">Checking browser capabilities.</p>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">📲</div>
+        <h3>eSIM Integration</h3>
+        <span class="integration-status pending">Not connected</span>
+        <p>
+          eSIM subscription and activation are managed by the
+          mobile operator and device operating system.
+        </p>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">🔐</div>
+        <h3>IMEI Identification</h3>
+        <span class="integration-status unknown">Not accessible</span>
+        <p>
+          A standard website cannot retrieve a device's IMEI.
+          HawarSawar does not collect it.
+        </p>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">📡</div>
+        <h3>Telecom Integration</h3>
+        <span id="cellCarrierStatus" class="integration-status pending">
+          Pending authorisation
+        </span>
+        <p>
+          Requires an approved telecommunications partnership
+          and documented technical integration.
+        </p>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">🛡️</div>
+        <h3>Government Authorisation</h3>
+        <span id="cellGovernmentStatus" class="integration-status pending">
+          Pending verification
+        </span>
+        <p>
+          Internal review status does not establish official approval.
+        </p>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">📢</div>
+        <h3>Cell Broadcast</h3>
+        <span id="cellBroadcastStatus" class="integration-status offline">
+          Not connected
+        </span>
+        <p>
+          No authorised national Cell Broadcast connection
+          is configured in this website.
+        </p>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">🔔</div>
+        <h3>Website Notifications</h3>
+        <span id="notificationStatus" class="integration-status unknown">
+          Checking...
+        </span>
+        <p id="notificationDetails">Browser notification capability.</p>
+        <button type="button" class="secondary" id="checkNotificationButton">
+          Check notification support
+        </button>
+      </div>
+
+    </div>
+
+    <h3>Device Compatibility Information</h3>
+
+    <div class="item">
+      <p><strong>Platform:</strong> <span id="devicePlatform">Checking...</span></p>
+      <p><strong>Browser:</strong> <span id="deviceBrowser">Checking...</span></p>
+      <p><strong>Connection indication:</strong> <span id="deviceConnection">Checking...</span></p>
+      <p><strong>Secure context:</strong> <span id="secureContext">Checking...</span></p>
+    </div>
+
+    <div class="notice">
+      Browser connectivity only reports whether the browser believes
+      it has network access. It does not prove that a telecom network,
+      eSIM subscription or emergency service is working.
+    </div>
+
+    <h3>External Integration Tracking</h3>
+
+    <label for="cellularIntegrationNotes">Internal integration notes</label>
+    <textarea id="cellularIntegrationNotes"
+      placeholder="Record non-sensitive integration planning notes here."></textarea>
+
+    <p class="muted">
+      These notes are not an official approval record and are not
+      automatically submitted to a government authority or carrier.
+    </p>
+
+    <div class="test-alert">
+      <h3>🧪 Emergency Alert Simulation</h3>
+
+      <p class="muted">
+        Generate a local demonstration alert for this browser only.
+        It will not be transmitted to mobile networks or other users.
+      </p>
+
+      <label for="simulationLanguage">Language</label>
+      <select id="simulationLanguage">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+      </select>
+
+      <label for="simulationMessage">Demonstration message</label>
+      <textarea id="simulationMessage"
+        placeholder="This is a HawarSawar demonstration alert."></textarea>
+
+      <button type="button" id="runSimulationButton">Preview test alert</button>
+      <button type="button" class="secondary" id="clearSimulationButton">
+        Clear preview
+      </button>
+
+      <div id="simulationOutput" aria-live="polite"></div>
+    </div>
+
+    <div class="notice" style="margin-top:15px">
+      <strong>Safety notice:</strong>
+      Simulation alerts are not genuine emergency warnings.
+      In a real emergency, follow official Ministry of Interior
+      announcements and instructions.
+    </div>
   </div>
 
-  <h3>External Integration Tracking</h3>
-  <label for="cellularIntegrationNotes">Internal integration notes</label>
-  <textarea id="cellularIntegrationNotes" placeholder="Non-sensitive integration planning notes."></textarea>
-  <p class="muted">These notes are not official approval records.</p>
+  <div class="card hidden" id="operationsCard">
+    <h2>HawarSawar Operations</h2>
+    <p>Internal coordination workspace.</p>
+    <span class="status">Operations role assigned</span>
+    <p class="muted">
+      This workspace is for internal preparation and coordination.
+    </p>
+  </div>
 
-  <div class="test-alert">
-    <h3>🧪 Emergency Alert Simulation</h3>
-    <p class="muted">Local demonstration only. No network or public transmission.</p>
-    <label for="simulationLanguage">Language</label>
-    <select id="simulationLanguage">
-      <option value="en">English</option>
-      <option value="ar">العربية</option>
+  <div class="card hidden" id="governmentCard">
+    <h2>Government Authority Review</h2>
+    <p class="muted">Internal tracking of the official authorisation process.</p>
+
+    <label for="governmentStatus">Review status</label>
+    <select id="governmentStatus">
+      <option>Not requested</option>
+      <option>Preparation</option>
+      <option>Request submitted</option>
+      <option>Under review</option>
+      <option>More information required</option>
+      <option>Approved - recorded by user</option>
+      <option>Rejected - recorded by user</option>
     </select>
-    <label for="simulationMessage">Demonstration message</label>
-    <textarea id="simulationMessage" placeholder="This is a HawarSawar demonstration alert."></textarea>
-    <button type="button" id="runSimulationButton">Preview test alert</button>
-    <button type="button" class="secondary" id="clearSimulationButton">Clear preview</button>
-    <div id="simulationOutput" aria-live="polite"></div>
+
+    <label for="governmentReference">Reference number</label>
+    <input id="governmentReference" placeholder="Reference, if available">
+
+    <label for="governmentNotes">Notes</label>
+    <textarea id="governmentNotes" placeholder="Internal notes"></textarea>
+
+    <button id="saveGovernment" type="button">Save government review</button>
+    <div id="governmentMessage" class="message"></div>
   </div>
 
-  <div class="notice" style="margin-top:15px">
-    Simulation alerts are not genuine emergency warnings.
-    Follow official Ministry of Interior announcements in real emergencies.
+  <div class="card hidden" id="vodafoneCard">
+    <h2>Vodafone Qatar Integration Review</h2>
+    <p class="muted">Internal tracking of carrier integration readiness.</p>
+
+    <label for="vodafoneStatus">Integration status</label>
+    <select id="vodafoneStatus">
+      <option>Not requested</option>
+      <option>Preparation</option>
+      <option>Contact initiated</option>
+      <option>Under review</option>
+      <option>API documentation pending</option>
+      <option>API access pending</option>
+      <option>Approved - recorded by user</option>
+      <option>Rejected - recorded by user</option>
+    </select>
+
+    <label for="vodafoneReference">Reference number</label>
+    <input id="vodafoneReference" placeholder="Reference, if available">
+
+    <label for="vodafoneNotes">Notes</label>
+    <textarea id="vodafoneNotes" placeholder="Internal integration notes"></textarea>
+
+    <button id="saveVodafone" type="button">Save Vodafone review</button>
+    <div id="vodafoneMessage" class="message"></div>
   </div>
-</div>
 
-<!-- NEW PERSISTENT DATABASE SECTION -->
+  <div class="card hidden" id="accessPendingCard">
+    <h2>Workspace Access Pending</h2>
+    <p>
+      Your account currently has no assigned HawarSawar workspace role.
+    </p>
 
-<div class="card" id="persistentCellularCard">
-  <h2>🗄️ Persistent Cellular Integration Records</h2>
-  <p class="muted">
-    Live database records retrieved securely through the HawarSawar backend.
-  </p>
-  <button type="button" class="secondary" id="refreshCellularRecords">
-    Refresh database records
-  </button>
-  <div id="cellularRecordsMessage" class="message">
-    Waiting for authentication...
+    <div class="notice">
+      An authorised administrator must assign your internal role.
+      Creating an account does not automatically grant Government
+      Review or Carrier Review permissions.
+    </div>
   </div>
-  <div id="cellularRecordsList" class="record-grid"></div>
-  <div class="notice">
-    Database records track integration readiness only.
-    They do not grant government approval or enable public transmission.
+
+  <!-- EXISTING ACCOUNT REVIEW AUDIT -->
+
+  <div class="card" id="auditCard">
+    <h2>Audit History</h2>
+    <p class="muted">Review status changes recorded by your account.</p>
+
+    <button id="refreshAudit" class="secondary" type="button">
+      Refresh audit history
+    </button>
+
+    <div id="auditMessage" class="message"></div>
+    <div id="auditList"></div>
+
+    <div class="notice">
+      This is a user-account activity log. It is not a tamper-proof
+      or officially certified audit record.
+    </div>
   </div>
-</div>
 
-<div class="card hidden" id="operationsCard">
-  <h2>HawarSawar Operations</h2>
-  <p>Internal coordination workspace.</p>
-  <span class="status">Operations role assigned</span>
-  <p class="muted">Internal preparation and coordination only.</p>
-</div>
+  <!-- NEW MILESTONE 6: PERSISTENT CELLULAR AUDIT -->
 
-<div class="card hidden" id="governmentCard">
-  <h2>Government Authority Review</h2>
-  <p class="muted">Internal tracking of the official authorisation process.</p>
-  <label for="governmentStatus">Review status</label>
-  <select id="governmentStatus">
-    <option>Not requested</option>
-    <option>Preparation</option>
-    <option>Request submitted</option>
-    <option>Under review</option>
-    <option>More information required</option>
-    <option>Approved - recorded by user</option>
-    <option>Rejected - recorded by user</option>
-  </select>
-  <label for="governmentReference">Reference number</label>
-  <input id="governmentReference" placeholder="Reference, if available">
-  <label for="governmentNotes">Notes</label>
-  <textarea id="governmentNotes" placeholder="Internal notes"></textarea>
-  <button id="saveGovernment" type="button">Save government review</button>
-  <div id="governmentMessage" class="message"></div>
-</div>
+  <div class="card" id="cellularAuditCard">
+    <h2>📡 Persistent Cellular Audit History</h2>
 
-<div class="card hidden" id="vodafoneCard">
-  <h2>Vodafone Qatar Integration Review</h2>
-  <p class="muted">Internal tracking of carrier integration readiness.</p>
-  <label for="vodafoneStatus">Integration status</label>
-  <select id="vodafoneStatus">
-    <option>Not requested</option>
-    <option>Preparation</option>
-    <option>Contact initiated</option>
-    <option>Under review</option>
-    <option>API documentation pending</option>
-    <option>API access pending</option>
-    <option>Approved - recorded by user</option>
-    <option>Rejected - recorded by user</option>
-  </select>
-  <label for="vodafoneReference">Reference number</label>
-  <input id="vodafoneReference" placeholder="Reference, if available">
-  <label for="vodafoneNotes">Notes</label>
-  <textarea id="vodafoneNotes" placeholder="Internal integration notes"></textarea>
-  <button id="saveVodafone" type="button">Save Vodafone review</button>
-  <div id="vodafoneMessage" class="message"></div>
-</div>
+    <p class="muted">
+      Records retrieved from the HawarSawar Supabase audit database.
+    </p>
 
-<div class="card hidden" id="accessPendingCard">
-  <h2>Workspace Access Pending</h2>
-  <p>Your account currently has no assigned HawarSawar workspace role.</p>
-  <div class="notice">
-    An administrator must assign your internal role.
-    Account creation does not grant government or carrier permissions.
+    <button id="refreshCellularAudit" class="secondary" type="button">
+      Refresh cellular audit
+    </button>
+
+    <div id="cellularAuditMessage" class="message">
+      Waiting for operations access.
+    </div>
+
+    <div id="cellularAuditList"></div>
+
+    <div class="notice">
+      Records are displayed from the persistent database.
+      This history does not establish official government approval
+      or authorise public emergency transmissions.
+    </div>
   </div>
-</div>
 
-<div class="card" id="auditCard">
-  <h2>Audit History</h2>
-  <p class="muted">Review status changes recorded by your account.</p>
-  <button id="refreshAudit" class="secondary" type="button">Refresh audit history</button>
-  <div id="auditMessage" class="message"></div>
-  <div id="auditList"></div>
-  <div class="notice">
-    This is a user-account activity log, not a tamper-proof official audit record.
+  <div class="card" id="readinessCard">
+    <h2>Integration Readiness</h2>
+
+    <div class="notice">
+      This checklist is for internal planning. It does not establish
+      government authorisation or carrier access.
+    </div>
+
+    <ul>
+      <li>Government authorisation process documented</li>
+      <li>Carrier integration request documented</li>
+      <li>Official API documentation obtained</li>
+      <li>Security review completed by authorised personnel</li>
+      <li>Approved test environment available</li>
+    </ul>
   </div>
-</div>
 
-<div class="card" id="readinessCard">
-  <h2>Integration Readiness</h2>
-  <div class="notice">Internal planning checklist only.</div>
-  <ul>
-    <li>Government authorisation process documented</li>
-    <li>Carrier integration request documented</li>
-    <li>Official API documentation obtained</li>
-    <li>Security review completed by authorised personnel</li>
-    <li>Approved test environment available</li>
-  </ul>
-</div>
+  <div class="card">
+    <h2>Emergency Alert Coordination</h2>
 
-<div class="card">
-  <h2>Emergency Alert Coordination</h2>
-  <p>Internal preparation and coordination only.</p>
-  <span class="status">Public transmission disabled</span>
-  <div class="notice" style="margin-top:12px">
-    HawarSawar does not send government emergency broadcasts,
-    Cell Broadcast messages or carrier alerts. These require formal
-    government and telecom authorisation.
+    <p>Internal preparation and coordination only.</p>
+
+    <span class="status">Public transmission disabled</span>
+
+    <div class="notice" style="margin-top:12px">
+      HawarSawar does not send government emergency broadcasts,
+      Cell Broadcast messages, or carrier alerts. Those capabilities
+      require formal government and telecom authorisation and
+      an approved integration.
+    </div>
   </div>
-</div>
 
 </section>
 </main>
 
-<footer>HawarSawar · Internal Coordination Prototype · Qatar</footer>
+<footer>
+  HawarSawar · Internal Coordination Prototype · Qatar
+</footer>
 
 <script>
 "use strict";
 
-/* CONFIGURATION */
+/* =========================================
+   CONFIGURATION
+========================================= */
 
-const PROJECT_URL = "https://hpoiqkjwljlfmcdxctge.supabase.co";
-const PUBLISHABLE_KEY = "sb_publishable_mc6bvUQ11fRcuCbmwRvmgg_mHjBA9g-";
-const SITE_URL = "https://hawarsawar2-1.onrender.com";
-const API_URL = "https://hawarsawar2.onrender.com";
+const PROJECT_URL =
+  "https://hpoiqkjwljlfmcdxctge.supabase.co";
+
+/*
+  This is the Supabase publishable key used by the
+  existing frontend configuration. Never place the
+  Supabase secret/service-role key in this file.
+*/
+const PUBLISHABLE_KEY =
+  "sb_publishable_mc6bvUQ11fRcuCbmwRvmgg_mHjBA9g-";
+
+const SITE_URL =
+  "https://hawarsawar2-1.onrender.com";
+
+const API_URL =
+  "https://hawarsawar2.onrender.com";
 
 const supabaseClient = window.supabase.createClient(
   PROJECT_URL,
@@ -452,7 +608,9 @@ let currentUser = null;
 let currentSession = null;
 let currentRoles = [];
 
-/* HELPERS */
+/* =========================================
+   HELPERS
+========================================= */
 
 function element(id) {
   return document.getElementById(id);
@@ -472,15 +630,22 @@ function showPanel(panelId) {
 
 function normaliseQatarPhone(value) {
   let phone = value.replace(/[\s()-]/g, "");
+
   if (/^\d{8}$/.test(phone)) phone = "+974" + phone;
   if (/^974\d{8}$/.test(phone)) phone = "+" + phone;
+
   if (!/^\+974\d{8}$/.test(phone)) {
-    throw new Error("Enter a valid Qatar number: +974 followed by 8 digits.");
+    throw new Error(
+      "Enter a valid Qatar number: +974 followed by 8 digits."
+    );
   }
+
   return phone;
 }
 
-/* BACKEND AUTHENTICATION */
+/* =========================================
+   BACKEND AUTHENTICATION
+========================================= */
 
 async function backendRequest(path) {
   if (!currentSession?.access_token) {
@@ -496,6 +661,7 @@ async function backendRequest(path) {
   });
 
   let result;
+
   try {
     result = await response.json();
   } catch {
@@ -503,119 +669,47 @@ async function backendRequest(path) {
   }
 
   if (!response.ok) {
-    throw new Error(result.message || "Backend request failed: " + response.status);
+    throw new Error(
+      result.message || "Backend request failed: " + response.status
+    );
   }
 
   return result;
 }
-
-/* PERSISTENT CELLULAR RECORDS */
-
-async function loadCellularRecords() {
-  const list = element("cellularRecordsList");
-  list.replaceChildren();
-
-  if (!currentSession) {
-    showMessage("cellularRecordsMessage", "Please sign in first.", "error");
-    return;
-  }
-
-  if (!currentRoles.includes("operations")) {
-    showMessage(
-      "cellularRecordsMessage",
-      "Operations role required to view persistent records."
-    );
-    return;
-  }
-
-  showMessage("cellularRecordsMessage", "Loading Supabase records...");
-
-  try {
-    const result = await backendRequest("/api/cellular/records");
-
-    if (
-      result.source !== "supabase" ||
-      result.persistent !== true ||
-      !Array.isArray(result.records)
-    ) {
-      throw new Error("Database response could not be verified.");
-    }
-
-    if (result.records.length === 0) {
-      showMessage("cellularRecordsMessage", "No integration records found.");
-      return;
-    }
-
-    result.records.forEach(record => {
-      const item = document.createElement("div");
-      item.className = "item";
-
-      const heading = document.createElement("h3");
-      heading.textContent = record.integration_name || "Integration";
-
-      const fields = [
-        ["Provider", record.provider],
-        ["Approval status", record.approval_status],
-        ["Connection status", record.connection_status],
-        ["Authorised", record.authorised ? "Yes" : "No"],
-        ["Transmission enabled", record.transmission_enabled ? "Yes" : "No"]
-      ];
-
-      item.appendChild(heading);
-
-      fields.forEach(([label, value]) => {
-        const p = document.createElement("p");
-        p.textContent = label + ": " + String(value ?? "Unavailable");
-        item.appendChild(p);
-      });
-
-      const updated = document.createElement("p");
-      updated.className = "muted";
-      const date = new Date(record.updated_at);
-      updated.textContent = "Last updated: " +
-        (Number.isNaN(date.getTime()) ? "Unavailable" : date.toLocaleString());
-
-      item.appendChild(updated);
-      list.appendChild(item);
-    });
-
-    showMessage(
-      "cellularRecordsMessage",
-      result.records.length + " persistent database records loaded.",
-      "success"
-    );
-
-  } catch (error) {
-    showMessage(
-      "cellularRecordsMessage",
-      "Database retrieval failed: " + error.message,
-      "error"
-    );
-  }
-}
-
-/* BACKEND ROLES */
 
 async function loadBackendRoles() {
   showMessage("roleMessage", "Verifying your account roles...");
 
   try {
     const result = await backendRequest("/api/auth/me");
-    currentRoles = Array.isArray(result.roles) ? result.roles : [];
+
+    currentRoles = Array.isArray(result.roles)
+      ? result.roles
+      : [];
+
     displayRoles();
+
   } catch (error) {
     currentRoles = [];
     displayRoles();
-    showMessage("roleMessage", "Role verification failed: " + error.message, "error");
+
+    showMessage(
+      "roleMessage",
+      "Role verification failed: " + error.message,
+      "error"
+    );
+
     throw error;
   }
 }
 
-/* ROLE WORKSPACES */
+/* =========================================
+   DISPLAY ROLE WORKSPACES
+========================================= */
 
 function displayRoles() {
   const list = element("roleList");
-  list.replaceChildren();
+  list.innerHTML = "";
 
   const knownRoles = {
     operations: "HawarSawar Operations",
@@ -634,10 +728,25 @@ function displayRoles() {
     });
   }
 
-  element("operationsCard").classList.toggle("hidden", !currentRoles.includes("operations"));
-  element("governmentCard").classList.toggle("hidden", !currentRoles.includes("government_review"));
-  element("vodafoneCard").classList.toggle("hidden", !currentRoles.includes("carrier_review"));
-  element("accessPendingCard").classList.toggle("hidden", currentRoles.length > 0);
+  element("operationsCard").classList.toggle(
+    "hidden",
+    !currentRoles.includes("operations")
+  );
+
+  element("governmentCard").classList.toggle(
+    "hidden",
+    !currentRoles.includes("government_review")
+  );
+
+  element("vodafoneCard").classList.toggle(
+    "hidden",
+    !currentRoles.includes("carrier_review")
+  );
+
+  element("accessPendingCard").classList.toggle(
+    "hidden",
+    currentRoles.length > 0
+  );
 
   showMessage(
     "roleMessage",
@@ -648,7 +757,9 @@ function displayRoles() {
   );
 }
 
-/* CELLULAR MODULE */
+/* =========================================
+   CELLULAR INTEGRATION MODULE
+========================================= */
 
 function setIntegrationStatus(id, text, type) {
   const target = element(id);
@@ -658,63 +769,120 @@ function setIntegrationStatus(id, text, type) {
 
 function checkBrowserConnection() {
   const online = navigator.onLine;
-  setIntegrationStatus(
-    "browserStatus",
-    online ? "Browser reports online" : "Browser reports offline",
-    online ? "available" : "offline"
-  );
-  element("browserDetails").textContent = online
-    ? "The browser reports that a network connection may be available."
-    : "The browser reports that it is offline.";
+
+  if (online) {
+    setIntegrationStatus(
+      "browserStatus",
+      "Browser reports online",
+      "available"
+    );
+
+    element("browserDetails").textContent =
+      "The browser reports that a network connection may be available.";
+
+  } else {
+    setIntegrationStatus(
+      "browserStatus",
+      "Browser reports offline",
+      "offline"
+    );
+
+    element("browserDetails").textContent =
+      "The browser reports that it is offline.";
+  }
+
   element("deviceConnection").textContent =
     online ? "Browser reports online" : "Browser reports offline";
 }
 
 function checkDeviceCompatibility() {
   const ua = navigator.userAgent || "";
+
   let platform = "Unknown platform";
 
-  if (/iPhone/i.test(ua)) platform = "iPhone";
-  else if (/iPad/i.test(ua)) platform = "iPad";
-  else if (/Android/i.test(ua)) platform = "Android";
-  else if (/Windows/i.test(ua)) platform = "Windows";
-  else if (/Macintosh/i.test(ua)) platform = "macOS";
-  else if (/Linux/i.test(ua)) platform = "Linux";
+  if (/iPhone/i.test(ua)) {
+    platform = "iPhone";
+  } else if (/iPad/i.test(ua)) {
+    platform = "iPad";
+  } else if (/Android/i.test(ua)) {
+    platform = "Android";
+  } else if (/Windows/i.test(ua)) {
+    platform = "Windows";
+  } else if (/Macintosh/i.test(ua)) {
+    platform = "macOS";
+  } else if (/Linux/i.test(ua)) {
+    platform = "Linux";
+  }
 
   let browser = "Unknown browser";
-  if (/CriOS/i.test(ua)) browser = "Chrome on iOS";
-  else if (/FxiOS/i.test(ua)) browser = "Firefox on iOS";
-  else if (/Edg/i.test(ua)) browser = "Microsoft Edge";
-  else if (/Chrome/i.test(ua)) browser = "Chrome";
-  else if (/Safari/i.test(ua)) browser = "Safari";
+
+  if (/CriOS/i.test(ua)) {
+    browser = "Chrome on iOS";
+  } else if (/FxiOS/i.test(ua)) {
+    browser = "Firefox on iOS";
+  } else if (/Edg/i.test(ua)) {
+    browser = "Microsoft Edge";
+  } else if (/Chrome/i.test(ua)) {
+    browser = "Chrome";
+  } else if (/Safari/i.test(ua)) {
+    browser = "Safari";
+  }
 
   element("devicePlatform").textContent = platform;
   element("deviceBrowser").textContent = browser;
-  element("secureContext").textContent =
-    window.isSecureContext ? "Secure context available" : "Secure context unavailable";
 
-  setIntegrationStatus("deviceStatus", "Browser detected", "available");
+  element("secureContext").textContent =
+    window.isSecureContext
+      ? "Secure context available"
+      : "Secure context unavailable";
+
+  setIntegrationStatus(
+    "deviceStatus",
+    "Browser detected",
+    "available"
+  );
+
   element("deviceDetails").textContent =
-    "Basic browser and platform information detected. This does not verify eSIM or Cell Broadcast compatibility.";
+    "Basic browser and platform information detected. " +
+    "This does not verify eSIM or Cell Broadcast compatibility.";
 }
 
 function checkNotificationSupport() {
   if (!("Notification" in window)) {
-    setIntegrationStatus("notificationStatus", "Not supported", "offline");
+    setIntegrationStatus(
+      "notificationStatus",
+      "Not supported",
+      "offline"
+    );
+
     element("notificationDetails").textContent =
       "This browser does not expose the Notification API.";
+
     return;
   }
 
   const permission = Notification.permission;
-  const labels = {
-    granted: ["Permission granted", "available"],
-    denied: ["Permission denied", "offline"],
-    default: ["Permission not requested", "pending"]
-  };
 
-  const state = labels[permission] || labels.default;
-  setIntegrationStatus("notificationStatus", state[0], state[1]);
+  if (permission === "granted") {
+    setIntegrationStatus(
+      "notificationStatus",
+      "Permission granted",
+      "available"
+    );
+  } else if (permission === "denied") {
+    setIntegrationStatus(
+      "notificationStatus",
+      "Permission denied",
+      "offline"
+    );
+  } else {
+    setIntegrationStatus(
+      "notificationStatus",
+      "Permission not requested",
+      "pending"
+    );
+  }
+
   element("notificationDetails").textContent =
     "Browser permission: " + permission +
     ". This does not activate emergency broadcasting.";
@@ -724,76 +892,113 @@ function initialiseCellularModule() {
   checkBrowserConnection();
   checkDeviceCompatibility();
   checkNotificationSupport();
-  setIntegrationStatus("cellGovernmentStatus", "Pending verification", "pending");
-  setIntegrationStatus("cellCarrierStatus", "Pending authorisation", "pending");
-  setIntegrationStatus("cellBroadcastStatus", "Not connected", "offline");
+
+  element("cellGovernmentStatus").textContent =
+    "Pending verification";
+
+  element("cellCarrierStatus").textContent =
+    "Pending authorisation";
+
+  element("cellBroadcastStatus").textContent =
+    "Not connected";
 }
 
-element("checkConnectionButton").addEventListener("click", checkBrowserConnection);
-element("checkNotificationButton").addEventListener("click", checkNotificationSupport);
+element("checkConnectionButton").addEventListener(
+  "click",
+  checkBrowserConnection
+);
+
+element("checkNotificationButton").addEventListener(
+  "click",
+  checkNotificationSupport
+);
+
 window.addEventListener("online", checkBrowserConnection);
 window.addEventListener("offline", checkBrowserConnection);
 
-/* LOCAL SIMULATION */
+/* =========================================
+   LOCAL ALERT SIMULATION
+========================================= */
 
 element("runSimulationButton").addEventListener("click", () => {
   const language = element("simulationLanguage").value;
   const customMessage = element("simulationMessage").value.trim();
+
   const output = element("simulationOutput");
-  output.replaceChildren();
+  output.innerHTML = "";
 
   const banner = document.createElement("div");
   banner.className = "simulation-banner";
 
   const heading = document.createElement("strong");
+
   heading.textContent = language === "ar"
     ? "تنبيه تجريبي - ليس تحذيراً رسمياً"
     : "SIMULATION ONLY - NOT AN OFFICIAL WARNING";
 
   const message = document.createElement("p");
-  message.textContent = customMessage || (
-    language === "ar"
+
+  message.textContent = customMessage ||
+    (language === "ar"
       ? "هذا تنبيه تجريبي من نظام حوارسوار."
-      : "This is a HawarSawar demonstration alert."
-  );
+      : "This is a HawarSawar demonstration alert.");
 
   const footer = document.createElement("small");
+
   footer.textContent = language === "ar"
     ? "يظهر هذا العرض محلياً في هذه الصفحة فقط."
     : "This preview appears locally on this webpage only.";
 
-  banner.append(heading, message, footer);
+  banner.appendChild(heading);
+  banner.appendChild(message);
+  banner.appendChild(footer);
+
   output.appendChild(banner);
 });
 
 element("clearSimulationButton").addEventListener("click", () => {
-  element("simulationOutput").replaceChildren();
+  element("simulationOutput").innerHTML = "";
   element("simulationMessage").value = "";
 });
 
-/* NAVIGATION */
+/* =========================================
+   LOGIN NAVIGATION
+========================================= */
 
-element("showRegister").addEventListener("click", () => showPanel("registerPanel"));
-element("backToLogin").addEventListener("click", () => showPanel("loginPanel"));
+element("showRegister").addEventListener("click", () => {
+  showPanel("registerPanel");
+});
 
-/* LOGIN */
+element("backToLogin").addEventListener("click", () => {
+  showPanel("loginPanel");
+});
+
+/* =========================================
+   LOGIN
+========================================= */
 
 element("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
+
   const button = element("loginButton");
   button.disabled = true;
+
   showMessage("loginMessage", "Signing in...");
 
   try {
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-      email: element("loginEmail").value.trim(),
-      password: element("loginPassword").value
-    });
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email: element("loginEmail").value.trim(),
+        password: element("loginPassword").value
+      });
 
     if (error) throw error;
+
     currentUser = data.user;
     currentSession = data.session;
+
     await loadDashboard();
+
   } catch (error) {
     showMessage("loginMessage", error.message, "error");
   } finally {
@@ -801,23 +1006,30 @@ element("loginForm").addEventListener("submit", async event => {
   }
 });
 
-/* REGISTRATION */
+/* =========================================
+   REGISTRATION
+========================================= */
 
 element("registerForm").addEventListener("submit", async event => {
   event.preventDefault();
+
   const button = element("registerButton");
   button.disabled = true;
+
   showMessage("registerMessage", "Creating account...");
 
   try {
-    const { data, error } = await supabaseClient.auth.signUp({
-      email: element("registerEmail").value.trim(),
-      password: element("registerPassword").value,
-      options: {
-        emailRedirectTo: SITE_URL,
-        data: { full_name: element("registerName").value.trim() }
-      }
-    });
+    const { data, error } =
+      await supabaseClient.auth.signUp({
+        email: element("registerEmail").value.trim(),
+        password: element("registerPassword").value,
+        options: {
+          emailRedirectTo: SITE_URL,
+          data: {
+            full_name: element("registerName").value.trim()
+          }
+        }
+      });
 
     if (error) throw error;
 
@@ -832,6 +1044,7 @@ element("registerForm").addEventListener("submit", async event => {
         "success"
       );
     }
+
   } catch (error) {
     showMessage("registerMessage", error.message, "error");
   } finally {
@@ -839,7 +1052,9 @@ element("registerForm").addEventListener("submit", async event => {
   }
 });
 
-/* LOGOUT */
+/* =========================================
+   LOGOUT
+========================================= */
 
 element("logoutButton").addEventListener("click", async () => {
   const { error } = await supabaseClient.auth.signOut();
@@ -852,16 +1067,22 @@ element("logoutButton").addEventListener("click", async () => {
   currentUser = null;
   currentSession = null;
   currentRoles = [];
+
   showPanel("loginPanel");
 });
 
-/* DASHBOARD */
+/* =========================================
+   DASHBOARD
+========================================= */
 
 async function loadDashboard() {
-  const { data, error } = await supabaseClient.auth.getSession();
+  const { data, error } =
+    await supabaseClient.auth.getSession();
+
   if (error) throw error;
 
   const session = data.session;
+
   if (!session) {
     currentUser = null;
     currentSession = null;
@@ -874,50 +1095,59 @@ async function loadDashboard() {
 
   element("userName").textContent =
     currentUser.user_metadata?.full_name || "HawarSawar User";
-  element("userEmail").textContent = currentUser.email || "";
+
+  element("userEmail").textContent =
+    currentUser.email || "";
 
   showPanel("dashboardPanel");
+
   initialiseCellularModule();
 
   await loadBackendRoles();
 
-  const tasks = [
+  await Promise.all([
     loadPhoneNumbers(),
     loadAuditHistory(),
     loadAuthorisedReviews(),
-    loadCellularRecords()
-  ];
-
-  const results = await Promise.allSettled(tasks);
-  const failed = results.filter(result => result.status === "rejected");
-
-  if (failed.length) {
-    showMessage(
-      "dashboardMessage",
-      "Dashboard loaded with " + failed.length + " section(s) needing attention."
-    );
-  }
+    loadCellularAuditHistory()
+  ]);
 }
 
 async function loadAuthorisedReviews() {
   const tasks = [];
-  if (currentRoles.includes("government_review")) tasks.push(loadReview("government"));
-  if (currentRoles.includes("carrier_review")) tasks.push(loadReview("vodafone"));
+
+  if (currentRoles.includes("government_review")) {
+    tasks.push(loadReview("government"));
+  }
+
+  if (currentRoles.includes("carrier_review")) {
+    tasks.push(loadReview("vodafone"));
+  }
+
   await Promise.all(tasks);
 }
 
 element("refreshButton").addEventListener("click", async () => {
   try {
     await loadDashboard();
-    showMessage("dashboardMessage", "Records refreshed.", "success");
+
+    showMessage(
+      "dashboardMessage",
+      "Records refreshed.",
+      "success"
+    );
   } catch (error) {
-    showMessage("dashboardMessage", error.message, "error");
+    showMessage(
+      "dashboardMessage",
+      error.message,
+      "error"
+    );
   }
 });
 
-element("refreshCellularRecords").addEventListener("click", loadCellularRecords);
-
-/* AUTH STATE */
+/* =========================================
+   AUTH STATE CHANGES
+========================================= */
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_OUT") {
@@ -932,7 +1162,9 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   }
 });
 
-/* PHONE MANAGEMENT */
+/* =========================================
+   PHONE NUMBER MANAGEMENT
+========================================= */
 
 element("phoneForm").addEventListener("submit", addPhoneNumber);
 
@@ -948,7 +1180,7 @@ async function loadPhoneNumbers() {
   if (error) throw error;
 
   const list = element("phoneList");
-  list.replaceChildren();
+  list.innerHTML = "";
 
   if (!data || data.length === 0) {
     list.textContent = "No phone numbers added yet.";
@@ -961,24 +1193,29 @@ async function loadPhoneNumbers() {
 
     const number = document.createElement("strong");
     number.textContent = phone.phone_number;
+    item.appendChild(number);
 
     const state = document.createElement("p");
     state.className = "muted";
-    state.textContent = phone.is_primary ? "Primary number" : "Additional number";
+    state.textContent = phone.is_primary
+      ? "Primary number"
+      : "Additional number";
+    item.appendChild(state);
 
     const verification = document.createElement("p");
     verification.className = "muted";
     verification.textContent = phone.verified_at
       ? "Verification recorded"
       : "Not verified";
-
-    item.append(number, state, verification);
+    item.appendChild(verification);
 
     if (!phone.is_primary) {
       const primaryButton = document.createElement("button");
       primaryButton.type = "button";
       primaryButton.textContent = "Set primary";
-      primaryButton.addEventListener("click", () => setPrimaryPhone(phone.id));
+      primaryButton.addEventListener("click", () => {
+        setPrimaryPhone(phone.id);
+      });
       item.appendChild(primaryButton);
     }
 
@@ -986,7 +1223,9 @@ async function loadPhoneNumbers() {
     removeButton.type = "button";
     removeButton.className = "danger";
     removeButton.textContent = "Remove";
-    removeButton.addEventListener("click", () => removePhone(phone.id));
+    removeButton.addEventListener("click", () => {
+      removePhone(phone.id);
+    });
     item.appendChild(removeButton);
 
     list.appendChild(item);
@@ -997,7 +1236,9 @@ async function addPhoneNumber(event) {
   event.preventDefault();
 
   try {
-    const phone = normaliseQatarPhone(element("phoneNumber").value);
+    const phone = normaliseQatarPhone(
+      element("phoneNumber").value
+    );
 
     const { error } = await supabaseClient
       .from("user_phone_numbers")
@@ -1010,8 +1251,15 @@ async function addPhoneNumber(event) {
     if (error) throw error;
 
     element("phoneNumber").value = "";
-    showMessage("phoneMessage", "Phone number added.", "success");
+
+    showMessage(
+      "phoneMessage",
+      "Phone number added.",
+      "success"
+    );
+
     await loadPhoneNumbers();
+
   } catch (error) {
     showMessage("phoneMessage", error.message, "error");
   }
@@ -1036,6 +1284,7 @@ async function setPrimaryPhone(id) {
 
     showMessage("phoneMessage", "Primary number updated.", "success");
     await loadPhoneNumbers();
+
   } catch (error) {
     showMessage("phoneMessage", error.message, "error");
   }
@@ -1053,12 +1302,15 @@ async function removePhone(id) {
 
     showMessage("phoneMessage", "Phone number removed.", "success");
     await loadPhoneNumbers();
+
   } catch (error) {
     showMessage("phoneMessage", error.message, "error");
   }
 }
 
-/* REVIEW CONFIGURATION */
+/* =========================================
+   REVIEW CONFIGURATION
+========================================= */
 
 const reviewFields = {
   government: {
@@ -1069,6 +1321,7 @@ const reviewFields = {
     button: "saveGovernment",
     role: "government_review"
   },
+
   vodafone: {
     status: "vodafoneStatus",
     reference: "vodafoneReference",
@@ -1079,9 +1332,15 @@ const reviewFields = {
   }
 };
 
+/* =========================================
+   LOAD REVIEW
+========================================= */
+
 async function loadReview(type) {
   if (!currentUser) return;
+
   const fields = reviewFields[type];
+
   if (!currentRoles.includes(fields.role)) return;
 
   const { data, error } = await supabaseClient
@@ -1096,24 +1355,41 @@ async function loadReview(type) {
 
   if (data && data.length > 0) {
     const record = data[0];
-    element(fields.status).value = record.status || "Not requested";
-    element(fields.reference).value = record.reference_number || "";
-    element(fields.notes).value = record.notes || "";
+
+    element(fields.status).value =
+      record.status || "Not requested";
+
+    element(fields.reference).value =
+      record.reference_number || "";
+
+    element(fields.notes).value =
+      record.notes || "";
+
     showMessage(fields.message, "Saved review loaded.", "success");
+
   } else {
     element(fields.status).value = "Not requested";
     element(fields.reference).value = "";
     element(fields.notes).value = "";
+
     showMessage(fields.message, "No saved review yet.");
   }
 }
+
+/* =========================================
+   SAVE REVIEW
+========================================= */
 
 async function saveReview(type) {
   const fields = reviewFields[type];
   const button = element(fields.button);
 
   if (!currentRoles.includes(fields.role)) {
-    showMessage(fields.message, "Your account does not have this workspace role.", "error");
+    showMessage(
+      fields.message,
+      "Your account does not have this workspace role.",
+      "error"
+    );
     return;
   }
 
@@ -1121,23 +1397,27 @@ async function saveReview(type) {
   showMessage(fields.message, "Saving review...");
 
   try {
-    if (!currentUser) throw new Error("Please sign in first.");
+    if (!currentUser) {
+      throw new Error("Please sign in first.");
+    }
 
     const status = element(fields.status).value;
     const reference = element(fields.reference).value.trim();
     const notes = element(fields.notes).value.trim();
 
-    const { data: existing, error: findError } = await supabaseClient
-      .from("integration_reviews")
-      .select("id,status")
-      .eq("user_id", currentUser.id)
-      .eq("review_type", type)
-      .order("updated_at", { ascending: false })
-      .limit(1);
+    const { data: existing, error: findError } =
+      await supabaseClient
+        .from("integration_reviews")
+        .select("id,status")
+        .eq("user_id", currentUser.id)
+        .eq("review_type", type)
+        .order("updated_at", { ascending: false })
+        .limit(1);
 
     if (findError) throw findError;
 
     const previous = existing?.[0] || null;
+
     const record = {
       user_id: currentUser.id,
       review_type: type,
@@ -1164,22 +1444,32 @@ async function saveReview(type) {
     if (result.error) throw result.error;
 
     if (!previous || previous.status !== status) {
-      const { error: auditError } = await supabaseClient
-        .from("review_audit_history")
-        .insert({
-          user_id: currentUser.id,
-          review_type: type,
-          previous_status: previous?.status || null,
-          new_status: status
-        });
+      const { error: auditError } =
+        await supabaseClient
+          .from("review_audit_history")
+          .insert({
+            user_id: currentUser.id,
+            review_type: type,
+            previous_status: previous?.status || null,
+            new_status: status
+          });
 
       if (auditError) {
-        throw new Error("Review saved, but audit entry failed: " + auditError.message);
+        throw new Error(
+          "Review saved, but audit entry failed: " +
+          auditError.message
+        );
       }
     }
 
-    showMessage(fields.message, "Review and status history saved.", "success");
+    showMessage(
+      fields.message,
+      "Review and status history saved.",
+      "success"
+    );
+
     await loadAuditHistory();
+
   } catch (error) {
     showMessage(fields.message, error.message, "error");
   } finally {
@@ -1187,10 +1477,17 @@ async function saveReview(type) {
   }
 }
 
-element("saveGovernment").addEventListener("click", () => saveReview("government"));
-element("saveVodafone").addEventListener("click", () => saveReview("vodafone"));
+element("saveGovernment").addEventListener("click", () => {
+  saveReview("government");
+});
 
-/* AUDIT HISTORY */
+element("saveVodafone").addEventListener("click", () => {
+  saveReview("vodafone");
+});
+
+/* =========================================
+   EXISTING ACCOUNT AUDIT HISTORY
+========================================= */
 
 async function loadAuditHistory() {
   if (!currentUser) return;
@@ -1210,64 +1507,200 @@ async function loadAuditHistory() {
     return;
   }
 
-  list.replaceChildren();
+  list.innerHTML = "";
 
   if (!data || data.length === 0) {
     showMessage("auditMessage", "No status changes recorded yet.");
     return;
   }
 
-  showMessage("auditMessage", data.length + " history record(s) loaded.", "success");
+  showMessage(
+    "auditMessage",
+    data.length + " history record(s) loaded.",
+    "success"
+  );
 
   data.forEach(record => {
     const item = document.createElement("div");
     item.className = "item";
 
     const heading = document.createElement("strong");
-    heading.textContent = record.review_type === "government"
-      ? "Government Authority"
-      : "Vodafone Qatar";
+    heading.textContent =
+      record.review_type === "government"
+        ? "Government Authority"
+        : "Vodafone Qatar";
+
+    item.appendChild(heading);
 
     const change = document.createElement("p");
     change.textContent =
-      (record.previous_status || "Initial record") + " → " + record.new_status;
+      (record.previous_status || "Initial record") +
+      " → " +
+      record.new_status;
+
+    item.appendChild(change);
 
     const date = document.createElement("div");
     date.className = "audit-date";
 
     const parsedDate = new Date(record.changed_at);
-    date.textContent = Number.isNaN(parsedDate.getTime())
+
+    date.textContent = isNaN(parsedDate.getTime())
       ? "Date unavailable"
       : parsedDate.toLocaleString();
 
-    item.append(heading, change, date);
+    item.appendChild(date);
     list.appendChild(item);
   });
 }
 
-element("refreshAudit").addEventListener("click", loadAuditHistory);
+element("refreshAudit").addEventListener("click", () => {
+  loadAuditHistory();
+});
 
-/* START APPLICATION */
+/* =========================================
+   MILESTONE 6
+   PERSISTENT CELLULAR AUDIT HISTORY
+========================================= */
+
+async function loadCellularAuditHistory() {
+  const list = element("cellularAuditList");
+
+  list.innerHTML = "";
+
+  if (!currentUser) {
+    showMessage(
+      "cellularAuditMessage",
+      "Please sign in first."
+    );
+    return;
+  }
+
+  if (!currentRoles.includes("operations")) {
+    showMessage(
+      "cellularAuditMessage",
+      "Operations role required to view cellular audit history."
+    );
+    return;
+  }
+
+  showMessage(
+    "cellularAuditMessage",
+    "Loading persistent cellular audit records..."
+  );
+
+  try {
+    const result = await backendRequest(
+      "/api/cellular/audit"
+    );
+
+    if (!result.success || !Array.isArray(result.records)) {
+      throw new Error("Invalid audit response.");
+    }
+
+    showMessage(
+      "cellularAuditMessage",
+      result.recordCount +
+      " persistent record(s) retrieved from Supabase.",
+      "success"
+    );
+
+    if (result.records.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "item";
+      empty.textContent =
+        "No cellular integration changes have been recorded yet.";
+
+      list.appendChild(empty);
+      return;
+    }
+
+    result.records.forEach(record => {
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const heading = document.createElement("strong");
+      heading.textContent =
+        record.integration_name || "Unknown integration";
+
+      item.appendChild(heading);
+
+      const operation = document.createElement("p");
+      operation.textContent =
+        "Database operation: " + (record.operation || "Unknown");
+
+      item.appendChild(operation);
+
+      const date = document.createElement("div");
+      date.className = "audit-date";
+
+      const parsedDate = new Date(record.changed_at);
+
+      date.textContent = isNaN(parsedDate.getTime())
+        ? "Date unavailable"
+        : parsedDate.toLocaleString();
+
+      item.appendChild(date);
+
+      const actor = document.createElement("p");
+      actor.className = "muted";
+      actor.textContent = record.changed_by
+        ? "Recorded user ID: " + record.changed_by
+        : "User identity not recorded for this database change.";
+
+      item.appendChild(actor);
+
+      list.appendChild(item);
+    });
+
+  } catch (error) {
+    showMessage(
+      "cellularAuditMessage",
+      "Could not load persistent audit history: " +
+      error.message,
+      "error"
+    );
+  }
+}
+
+element("refreshCellularAudit").addEventListener(
+  "click",
+  loadCellularAuditHistory
+);
+
+/* =========================================
+   START APPLICATION
+========================================= */
 
 async function startApplication() {
   try {
-    const { data, error } = await supabaseClient.auth.getSession();
+    const { data, error } =
+      await supabaseClient.auth.getSession();
+
     if (error) throw error;
 
     if (data.session) {
       currentUser = data.session.user;
       currentSession = data.session;
+
       await loadDashboard();
     } else {
       showPanel("loginPanel");
     }
+
   } catch (error) {
     showPanel("loginPanel");
-    showMessage("loginMessage", error.message, "error");
+
+    showMessage(
+      "loginMessage",
+      error.message,
+      "error"
+    );
   }
 }
 
 startApplication();
+
 </script>
 </body>
 </html>
