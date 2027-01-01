@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#681c38">
 <title>HawarSawar | Alert Coordination</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root {
   --burgundy:#681c38;
@@ -79,9 +80,95 @@ button:disabled { opacity:.5; cursor:not-allowed; }
   background:#f0edf0; color:var(--dark);
   border-radius:20px; font-size:12px;
 }
-footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+
+/* NEW CELLULAR INTEGRATION STYLES */
+
+.integration-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:12px;
+  margin:16px 0;
+}
+.integration-box {
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:15px;
+  background:#fff;
+}
+.integration-box h3 {
+  margin:0 0 9px;
+}
+.integration-box p {
+  font-size:13px;
+  color:var(--muted);
+  margin:8px 0;
+}
+.integration-status {
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:650;
+  background:#f0edf0;
+  color:var(--dark);
+}
+.integration-status.pending {
+  background:#fff3d8;
+  color:#805500;
+}
+.integration-status.offline {
+  background:#fbe7e8;
+  color:#a52b36;
+}
+.integration-status.available {
+  background:#e6f5ed;
+  color:#187447;
+}
+.integration-status.simulated {
+  background:#eee9ff;
+  color:#59418a;
+}
+.integration-status.unknown {
+  background:#eee;
+  color:#555;
+}
+.integration-icon {
+  font-size:24px;
+  margin-bottom:9px;
+}
+.test-alert {
+  border:1px dashed var(--gold);
+  background:#fffaf0;
+  padding:15px;
+  border-radius:12px;
+  margin-top:15px;
+}
+.test-alert h3 {
+  margin-top:0;
+}
+#simulationOutput {
+  margin-top:12px;
+}
+.simulation-banner {
+  background:#fff3d8;
+  border:1px solid var(--gold);
+  border-radius:10px;
+  padding:15px;
+  color:#563c12;
+}
+.simulation-banner strong {
+  display:block;
+  margin-bottom:7px;
+}
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:20px;
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -99,82 +186,328 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
 <main>
 
 <!-- LOGIN -->
+
 <section id="loginPanel" class="card">
   <h2>Sign in</h2>
   <form id="loginForm">
     <label for="loginEmail">Email</label>
     <input id="loginEmail" type="email" autocomplete="email" required>
+
     <label for="loginPassword">Password</label>
     <input id="loginPassword" type="password"
            autocomplete="current-password" required>
+
     <button id="loginButton" type="submit">Sign in</button>
   </form>
+
   <p class="muted">Don't have an account?</p>
-  <button class="secondary" id="showRegister" type="button">Create account</button>
+  <button class="secondary" id="showRegister" type="button">
+    Create account
+  </button>
   <div id="loginMessage" class="message"></div>
 </section>
 
 <!-- REGISTRATION -->
+
 <section id="registerPanel" class="card hidden">
   <h2>Create account</h2>
+
   <form id="registerForm">
     <label for="registerName">Full name</label>
     <input id="registerName" autocomplete="name" required>
+
     <label for="registerEmail">Email address</label>
     <input id="registerEmail" type="email" autocomplete="email" required>
+
     <label for="registerPassword">Password</label>
     <input id="registerPassword" type="password"
            minlength="8" autocomplete="new-password" required>
+
     <button id="registerButton" type="submit">Create account</button>
   </form>
-  <button class="secondary" id="backToLogin" type="button">Back to login</button>
+
+  <button class="secondary" id="backToLogin" type="button">
+    Back to login
+  </button>
   <div id="registerMessage" class="message"></div>
 </section>
 
 <!-- DASHBOARD -->
+
 <section id="dashboardPanel" class="hidden">
 
   <div class="card">
     <h2>HawarSawar Dashboard</h2>
     <p>Welcome, <strong id="userName">User</strong></p>
     <p class="muted" id="userEmail"></p>
-    <button id="refreshButton" class="secondary" type="button">Refresh records</button>
+
+    <button id="refreshButton" class="secondary" type="button">
+      Refresh records
+    </button>
+
     <button id="logoutButton" type="button">Sign out</button>
     <div id="dashboardMessage" class="message"></div>
   </div>
 
-  <!-- ROLE INFORMATION -->
+  <!-- ACCOUNT AUTHORISATION -->
+
   <div class="card">
     <h2>Account Authorisation</h2>
     <p class="muted">Your assigned internal HawarSawar application roles.</p>
+
     <div id="roleList">Checking assigned roles...</div>
     <div id="roleMessage" class="message"></div>
+
     <div class="notice">
-      Roles are internal application permissions. They do not establish
-      government authority, Vodafone Qatar authorisation, or permission
-      to send public emergency alerts.
+      Internal roles do not establish government authority,
+      telecom authorisation or permission to issue public emergency alerts.
     </div>
   </div>
 
   <!-- PERSONAL PHONE NUMBERS -->
+
   <div class="card" id="phoneCard">
     <h2>🇶🇦 Personal Qatar Phone Numbers</h2>
     <p class="muted">Manage phone numbers associated with your own account.</p>
+
     <form id="phoneForm">
       <label for="phoneNumber">Qatar phone number</label>
       <input id="phoneNumber" type="tel"
              placeholder="+974XXXXXXXX" required>
-      <button id="addPhoneButton" type="submit">Add phone number</button>
+
+      <button id="addPhoneButton" type="submit">
+        Add phone number
+      </button>
     </form>
+
     <div id="phoneMessage" class="message"></div>
     <div id="phoneList"></div>
+
     <div class="notice">
-      Adding a number does not verify ownership. OTP verification
-      has not yet been implemented.
+      Adding a number does not verify ownership.
+      OTP verification has not yet been implemented.
     </div>
   </div>
 
+  <!-- NEW CELLULAR & PUBLIC WARNING INTEGRATION -->
+
+  <div class="card" id="cellularIntegrationCard">
+
+    <h2>📡 Cellular & Public Warning Integration</h2>
+
+    <p>
+      Internal monitoring of browser connectivity and the progress
+      of authorised cellular and public-warning integrations.
+    </p>
+
+    <div class="notice">
+      <strong>Important:</strong>
+      This dashboard does not transmit Cell Broadcast messages,
+      access mobile subscriber identities, activate eSIM profiles,
+      or connect directly to Qatar's national emergency-warning network.
+      All external integration statuses must be independently verified.
+    </div>
+
+    <!-- CONNECTION STATUS -->
+
+    <h3>Connection Overview</h3>
+
+    <div class="integration-grid">
+
+      <div class="integration-box">
+        <div class="integration-icon">🌐</div>
+        <h3>Browser Connectivity</h3>
+        <span id="browserStatus" class="integration-status unknown">
+          Checking...
+        </span>
+        <p id="browserDetails">
+          Checking browser network indication.
+        </p>
+        <button type="button" class="secondary"
+                id="checkConnectionButton">
+          Check connection
+        </button>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">📱</div>
+        <h3>Device Compatibility</h3>
+        <span id="deviceStatus" class="integration-status unknown">
+          Checking...
+        </span>
+        <p id="deviceDetails">
+          Checking browser capabilities.
+        </p>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">📲</div>
+        <h3>eSIM Integration</h3>
+        <span class="integration-status pending">
+          Not connected
+        </span>
+        <p>
+          eSIM subscription and activation are managed by the
+          mobile operator and device operating system.
+        </p>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">🔐</div>
+        <h3>IMEI Identification</h3>
+        <span class="integration-status unknown">
+          Not accessible
+        </span>
+        <p>
+          A standard website cannot retrieve a device's IMEI.
+          HawarSawar does not collect it.
+        </p>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">📡</div>
+        <h3>Telecom Integration</h3>
+        <span id="cellCarrierStatus" class="integration-status pending">
+          Pending authorisation
+        </span>
+        <p>
+          Requires an approved telecommunications partnership
+          and documented technical integration.
+        </p>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">🛡️</div>
+        <h3>Government Authorisation</h3>
+        <span id="cellGovernmentStatus" class="integration-status pending">
+          Pending verification
+        </span>
+        <p>
+          Internal review status does not establish official approval.
+        </p>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">📢</div>
+        <h3>Cell Broadcast</h3>
+        <span id="cellBroadcastStatus" class="integration-status offline">
+          Not connected
+        </span>
+        <p>
+          No authorised national Cell Broadcast connection
+          is configured in this website.
+        </p>
+      </div>
+
+      <div class="integration-box">
+        <div class="integration-icon">🔔</div>
+        <h3>Website Notifications</h3>
+        <span id="notificationStatus" class="integration-status unknown">
+          Checking...
+        </span>
+        <p id="notificationDetails">
+          Browser notification capability.
+        </p>
+        <button type="button" class="secondary"
+                id="checkNotificationButton">
+          Check notification support
+        </button>
+      </div>
+
+    </div>
+
+    <!-- DEVICE INFORMATION -->
+
+    <h3>Device Compatibility Information</h3>
+
+    <div class="item">
+      <p>
+        <strong>Platform:</strong>
+        <span id="devicePlatform">Checking...</span>
+      </p>
+      <p>
+        <strong>Browser:</strong>
+        <span id="deviceBrowser">Checking...</span>
+      </p>
+      <p>
+        <strong>Connection indication:</strong>
+        <span id="deviceConnection">Checking...</span>
+      </p>
+      <p>
+        <strong>Secure context:</strong>
+        <span id="secureContext">Checking...</span>
+      </p>
+    </div>
+
+    <div class="notice">
+      Browser connectivity only reports whether the browser believes
+      it has network access. It does not prove that a telecom network,
+      eSIM subscription or emergency service is working.
+    </div>
+
+    <!-- INTEGRATION TRACKING -->
+
+    <h3>External Integration Tracking</h3>
+
+    <label for="cellularIntegrationNotes">
+      Internal integration notes
+    </label>
+
+    <textarea id="cellularIntegrationNotes"
+      placeholder="Record non-sensitive integration planning notes here."></textarea>
+
+    <p class="muted">
+      These notes are not an official approval record and are not
+      automatically submitted to a government authority or carrier.
+    </p>
+
+    <!-- SIMULATION -->
+
+    <div class="test-alert">
+
+      <h3>🧪 Emergency Alert Simulation</h3>
+
+      <p class="muted">
+        Generate a local demonstration alert for this browser only.
+        It will not be transmitted to mobile networks or other users.
+      </p>
+
+      <label for="simulationLanguage">Language</label>
+
+      <select id="simulationLanguage">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+      </select>
+
+      <label for="simulationMessage">Demonstration message</label>
+
+      <textarea id="simulationMessage"
+        placeholder="This is a HawarSawar demonstration alert."></textarea>
+
+      <button type="button" id="runSimulationButton">
+        Preview test alert
+      </button>
+
+      <button type="button" class="secondary"
+              id="clearSimulationButton">
+        Clear preview
+      </button>
+
+      <div id="simulationOutput" aria-live="polite"></div>
+
+    </div>
+
+    <div class="notice" style="margin-top:15px">
+      <strong>Safety notice:</strong>
+      Simulation alerts are not genuine emergency warnings.
+      In a real emergency, follow official Ministry of Interior
+      announcements and instructions.
+    </div>
+
+  </div>
+
   <!-- OPERATIONS WORKSPACE -->
+
   <div class="card hidden" id="operationsCard">
     <h2>HawarSawar Operations</h2>
     <p>Internal coordination workspace.</p>
@@ -185,9 +518,12 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
   </div>
 
   <!-- GOVERNMENT REVIEW -->
+
   <div class="card hidden" id="governmentCard">
     <h2>Government Authority Review</h2>
-    <p class="muted">Internal tracking of the official authorisation process.</p>
+    <p class="muted">
+      Internal tracking of the official authorisation process.
+    </p>
 
     <label for="governmentStatus">Review status</label>
     <select id="governmentStatus">
@@ -206,14 +542,20 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
     <label for="governmentNotes">Notes</label>
     <textarea id="governmentNotes" placeholder="Internal notes"></textarea>
 
-    <button id="saveGovernment" type="button">Save government review</button>
+    <button id="saveGovernment" type="button">
+      Save government review
+    </button>
+
     <div id="governmentMessage" class="message"></div>
   </div>
 
   <!-- CARRIER REVIEW -->
+
   <div class="card hidden" id="vodafoneCard">
     <h2>Vodafone Qatar Integration Review</h2>
-    <p class="muted">Internal tracking of carrier integration readiness.</p>
+    <p class="muted">
+      Internal tracking of carrier integration readiness.
+    </p>
 
     <label for="vodafoneStatus">Integration status</label>
     <select id="vodafoneStatus">
@@ -233,14 +575,21 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
     <label for="vodafoneNotes">Notes</label>
     <textarea id="vodafoneNotes" placeholder="Internal integration notes"></textarea>
 
-    <button id="saveVodafone" type="button">Save Vodafone review</button>
+    <button id="saveVodafone" type="button">
+      Save Vodafone review
+    </button>
+
     <div id="vodafoneMessage" class="message"></div>
   </div>
 
   <!-- ACCESS INFORMATION -->
+
   <div class="card hidden" id="accessPendingCard">
     <h2>Workspace Access Pending</h2>
-    <p>Your account currently has no assigned HawarSawar workspace role.</p>
+    <p>
+      Your account currently has no assigned HawarSawar workspace role.
+    </p>
+
     <div class="notice">
       An authorised administrator must assign your internal role.
       Creating an account does not automatically grant Government
@@ -249,14 +598,20 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
   </div>
 
   <!-- AUDIT HISTORY -->
+
   <div class="card" id="auditCard">
     <h2>Audit History</h2>
-    <p class="muted">Review status changes recorded by your account.</p>
+    <p class="muted">
+      Review status changes recorded by your account.
+    </p>
+
     <button id="refreshAudit" class="secondary" type="button">
       Refresh audit history
     </button>
+
     <div id="auditMessage" class="message"></div>
     <div id="auditList"></div>
+
     <div class="notice">
       This is a user-account activity log. It is not a tamper-proof
       or officially certified audit record.
@@ -264,12 +619,15 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
   </div>
 
   <!-- READINESS -->
+
   <div class="card" id="readinessCard">
     <h2>Integration Readiness</h2>
+
     <div class="notice">
       This checklist is for internal planning. It does not establish
       government authorisation or carrier access.
     </div>
+
     <ul>
       <li>Government authorisation process documented</li>
       <li>Carrier integration request documented</li>
@@ -280,10 +638,14 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
   </div>
 
   <!-- EMERGENCY COORDINATION -->
+
   <div class="card">
     <h2>Emergency Alert Coordination</h2>
+
     <p>Internal preparation and coordination only.</p>
+
     <span class="status">Public transmission disabled</span>
+
     <div class="notice" style="margin-top:12px">
       HawarSawar does not send government emergency broadcasts,
       Cell Broadcast messages, or carrier alerts. Those capabilities
@@ -295,7 +657,9 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
 </section>
 </main>
 
-<footer>HawarSawar · Internal Coordination Prototype · Qatar</footer>
+<footer>
+  HawarSawar · Internal Coordination Prototype · Qatar
+</footer>
 
 <script>
 "use strict";
@@ -475,6 +839,211 @@ function displayRoles() {
 }
 
 /* =========================================
+   CELLULAR INTEGRATION MODULE
+========================================= */
+
+function setIntegrationStatus(id, text, type) {
+  const target = element(id);
+
+  target.textContent = text;
+  target.className = "integration-status " + type;
+}
+
+function checkBrowserConnection() {
+  const online = navigator.onLine;
+
+  if (online) {
+    setIntegrationStatus(
+      "browserStatus",
+      "Browser reports online",
+      "available"
+    );
+
+    element("browserDetails").textContent =
+      "The browser reports that a network connection may be available.";
+
+  } else {
+    setIntegrationStatus(
+      "browserStatus",
+      "Browser reports offline",
+      "offline"
+    );
+
+    element("browserDetails").textContent =
+      "The browser reports that it is offline.";
+  }
+
+  element("deviceConnection").textContent =
+    online ? "Browser reports online" : "Browser reports offline";
+}
+
+function checkDeviceCompatibility() {
+  const ua = navigator.userAgent || "";
+
+  let platform = "Unknown platform";
+
+  if (/iPhone/i.test(ua)) {
+    platform = "iPhone";
+  } else if (/iPad/i.test(ua)) {
+    platform = "iPad";
+  } else if (/Android/i.test(ua)) {
+    platform = "Android";
+  } else if (/Windows/i.test(ua)) {
+    platform = "Windows";
+  } else if (/Macintosh/i.test(ua)) {
+    platform = "macOS";
+  } else if (/Linux/i.test(ua)) {
+    platform = "Linux";
+  }
+
+  let browser = "Unknown browser";
+
+  if (/CriOS/i.test(ua)) {
+    browser = "Chrome on iOS";
+  } else if (/FxiOS/i.test(ua)) {
+    browser = "Firefox on iOS";
+  } else if (/Edg/i.test(ua)) {
+    browser = "Microsoft Edge";
+  } else if (/Chrome/i.test(ua)) {
+    browser = "Chrome";
+  } else if (/Safari/i.test(ua)) {
+    browser = "Safari";
+  }
+
+  element("devicePlatform").textContent = platform;
+  element("deviceBrowser").textContent = browser;
+
+  element("secureContext").textContent =
+    window.isSecureContext
+      ? "Secure context available"
+      : "Secure context unavailable";
+
+  setIntegrationStatus(
+    "deviceStatus",
+    "Browser detected",
+    "available"
+  );
+
+  element("deviceDetails").textContent =
+    "Basic browser and platform information detected. " +
+    "This does not verify eSIM or Cell Broadcast compatibility.";
+}
+
+function checkNotificationSupport() {
+  if (!("Notification" in window)) {
+    setIntegrationStatus(
+      "notificationStatus",
+      "Not supported",
+      "offline"
+    );
+
+    element("notificationDetails").textContent =
+      "This browser does not expose the Notification API.";
+
+    return;
+  }
+
+  const permission = Notification.permission;
+
+  if (permission === "granted") {
+    setIntegrationStatus(
+      "notificationStatus",
+      "Permission granted",
+      "available"
+    );
+  } else if (permission === "denied") {
+    setIntegrationStatus(
+      "notificationStatus",
+      "Permission denied",
+      "offline"
+    );
+  } else {
+    setIntegrationStatus(
+      "notificationStatus",
+      "Permission not requested",
+      "pending"
+    );
+  }
+
+  element("notificationDetails").textContent =
+    "Browser permission: " + permission +
+    ". This does not activate emergency broadcasting.";
+}
+
+function initialiseCellularModule() {
+  checkBrowserConnection();
+  checkDeviceCompatibility();
+  checkNotificationSupport();
+
+  element("cellGovernmentStatus").textContent =
+    "Pending verification";
+
+  element("cellCarrierStatus").textContent =
+    "Pending authorisation";
+
+  element("cellBroadcastStatus").textContent =
+    "Not connected";
+}
+
+element("checkConnectionButton").addEventListener(
+  "click",
+  checkBrowserConnection
+);
+
+element("checkNotificationButton").addEventListener(
+  "click",
+  checkNotificationSupport
+);
+
+window.addEventListener("online", checkBrowserConnection);
+window.addEventListener("offline", checkBrowserConnection);
+
+/* =========================================
+   LOCAL ALERT SIMULATION
+========================================= */
+
+element("runSimulationButton").addEventListener("click", () => {
+  const language = element("simulationLanguage").value;
+  const customMessage = element("simulationMessage").value.trim();
+
+  const output = element("simulationOutput");
+  output.innerHTML = "";
+
+  const banner = document.createElement("div");
+  banner.className = "simulation-banner";
+
+  const heading = document.createElement("strong");
+
+  heading.textContent = language === "ar"
+    ? "تنبيه تجريبي - ليس تحذيراً رسمياً"
+    : "SIMULATION ONLY - NOT AN OFFICIAL WARNING";
+
+  const message = document.createElement("p");
+
+  message.textContent = customMessage ||
+    (language === "ar"
+      ? "هذا تنبيه تجريبي من نظام حوارسوار."
+      : "This is a HawarSawar demonstration alert.");
+
+  const footer = document.createElement("small");
+
+  footer.textContent = language === "ar"
+    ? "يظهر هذا العرض محلياً في هذه الصفحة فقط."
+    : "This preview appears locally on this webpage only.";
+
+  banner.appendChild(heading);
+  banner.appendChild(message);
+  banner.appendChild(footer);
+
+  output.appendChild(banner);
+});
+
+element("clearSimulationButton").addEventListener("click", () => {
+  element("simulationOutput").innerHTML = "";
+  element("simulationMessage").value = "";
+});
+
+/* =========================================
    LOGIN NAVIGATION
 ========================================= */
 
@@ -614,7 +1183,8 @@ async function loadDashboard() {
 
   showPanel("dashboardPanel");
 
-  // Role verification is required before loading role workspaces.
+  initialiseCellularModule();
+
   await loadBackendRoles();
 
   await Promise.all([
