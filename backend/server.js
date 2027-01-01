@@ -195,6 +195,7 @@ async function requireAuthentication(req, res, next) {
    ========================================== */
 
 const ALLOWED_ROLES = [
+  "admin",
   "operations",
   "government_review",
   "carrier_review"
