@@ -19,7 +19,7 @@ const rateLimit = require("express-rate-limit");
 const app = express();
 
 const PORT = process.env.PORT || 3000;
-const VERSION = "2.3.0";
+const VERSION = "2.4.0";
 
 const SUPABASE_URL = (
   process.env.SUPABASE_URL ||
