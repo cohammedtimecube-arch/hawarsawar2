@@ -4,7 +4,7 @@
 /* ==========================================
    HAWARSAWAR API SERVER
    Internal Coordination Platform
-   Version 2.0 - Authentication & Roles
+   Version 2.1 - Cellular Integration Status
    ========================================== */
 
 const express = require("express");
@@ -18,10 +18,6 @@ const PORT = process.env.PORT || 3000;
 /* ==========================================
    SUPABASE CONFIGURATION
    ========================================== */
-
-// The publishable key is not a service-role key.
-// It is safe for browser/client use, but RLS is
-// still required to protect database records.
 
 const SUPABASE_URL =
     process.env.SUPABASE_URL ||
@@ -261,6 +257,56 @@ function requireRole(requiredRole) {
 }
 
 /* ==========================================
+   CELLULAR INTEGRATION STATUS
+   Informational configuration only.
+   No telecom connection is established.
+   ========================================== */
+
+const cellularIntegration = {
+    platform: "HawarSawar",
+    integrationVersion: "1.0",
+
+    deviceIdentification: {
+        status: "not_collected",
+        imeiCollection: false,
+        explanation:
+            "HawarSawar does not collect or access device IMEI numbers."
+    },
+
+    esim: {
+        status: "not_connected",
+        explanation:
+            "An eSIM subscription is managed by the device and its mobile carrier."
+    },
+
+    government: {
+        status: "pending_authorisation",
+        approved: false,
+        connected: false
+    },
+
+    carrier: {
+        provider: "Vodafone Qatar",
+        status: "pending_official_api_access",
+        approved: false,
+        connected: false
+    },
+
+    cellBroadcast: {
+        status: "not_connected",
+        authorised: false,
+        transmissionEnabled: false,
+        explanation:
+            "Official Cell Broadcast requires authorised government and telecom infrastructure."
+    },
+
+    publicTransmission: {
+        enabled: false,
+        permitted: false
+    }
+};
+
+/* ==========================================
    HOME ROUTE
    ========================================== */
 
@@ -269,7 +315,7 @@ app.get("/", (req, res) => {
         success: true,
         service: "HawarSawar API",
         message: "Backend is running.",
-        version: "2.0.0"
+        version: "2.1.0"
     });
 });
 
@@ -296,14 +342,15 @@ app.get("/api/integrations", (req, res) => {
         integrations: {
             internal: "available",
             government: "pending_authorisation",
-            vodafone: "pending_official_api_access"
+            vodafone: "pending_official_api_access",
+            cellular: "status_only",
+            cellBroadcast: "not_connected"
         }
     });
 });
 
 /* ==========================================
    PUBLIC PARTY STATUS
-   These return general status information only.
    ========================================== */
 
 app.get("/api/internal/status", (req, res) => {
@@ -331,6 +378,154 @@ app.get("/api/vodafone/status", (req, res) => {
         connected: false
     });
 });
+
+/* ==========================================
+   CELLULAR STATUS ENDPOINTS
+   ========================================== */
+
+/* General integration overview */
+
+app.get(
+    "/api/cellular/status",
+    (req, res) => {
+        res.json({
+            success: true,
+            timestamp: new Date().toISOString(),
+            cellular: cellularIntegration
+        });
+    }
+);
+
+/* Device information:
+   Does not collect IMEI, phone number,
+   SIM details, or device identifiers. */
+
+app.get(
+    "/api/cellular/device",
+    requireAuthentication,
+    (req, res) => {
+        res.json({
+            success: true,
+            deviceIntegration: {
+                status: "information_only",
+                imeiCollected: false,
+                phoneNumberCollected: false,
+                simInformationCollected: false,
+                esimManagement: false,
+                explanation:
+                    "This endpoint does not access private device identifiers or manage SIM/eSIM profiles."
+            }
+        });
+    }
+);
+
+/* Government review:
+   Government review role required. */
+
+app.get(
+    "/api/cellular/government",
+    requireAuthentication,
+    requireRole("government_review"),
+    (req, res) => {
+        res.json({
+            success: true,
+            review: "government",
+            status:
+                cellularIntegration.government.status,
+            approved: false,
+            connected: false,
+            officialApprovalRecorded: false,
+            message:
+                "Government integration remains pending formal authorisation."
+        });
+    }
+);
+
+/* Carrier review:
+   Carrier review role required. */
+
+app.get(
+    "/api/cellular/carrier",
+    requireAuthentication,
+    requireRole("carrier_review"),
+    (req, res) => {
+        res.json({
+            success: true,
+            review: "carrier",
+            provider: "Vodafone Qatar",
+            status:
+                cellularIntegration.carrier.status,
+            approved: false,
+            connected: false,
+            officialApiAccess: false,
+            message:
+                "Carrier integration remains pending official API access."
+        });
+    }
+);
+
+/* Cell Broadcast:
+   Operations role required.
+   Status only; no transmission function. */
+
+app.get(
+    "/api/cellular/broadcast",
+    requireAuthentication,
+    requireRole("operations"),
+    (req, res) => {
+        res.json({
+            success: true,
+            service: "Cell Broadcast integration",
+            status: "not_connected",
+            authorised: false,
+            transmissionEnabled: false,
+            publicTransmission: false,
+            message:
+                "No Cell Broadcast transmission is available through this API."
+        });
+    }
+);
+
+/* Internal integration overview.
+   This is a status summary, not an audit log. */
+
+app.get(
+    "/api/cellular/audit",
+    requireAuthentication,
+    requireRole("operations"),
+    (req, res) => {
+        res.json({
+            success: true,
+            recordType: "integration_status_summary",
+            persistentAuditLog: false,
+            timestamp: new Date().toISOString(),
+            records: [
+                {
+                    component: "Device identification",
+                    status: "not_collected"
+                },
+                {
+                    component: "eSIM",
+                    status: "not_connected"
+                },
+                {
+                    component: "Government approval",
+                    status: "pending_authorisation"
+                },
+                {
+                    component: "Carrier API",
+                    status: "pending_official_api_access"
+                },
+                {
+                    component: "Cell Broadcast",
+                    status: "not_connected"
+                }
+            ],
+            message:
+                "These are current configured statuses, not historical audit records."
+        });
+    }
+);
 
 /* ==========================================
    AUTHENTICATED USER INFORMATION
@@ -516,7 +711,6 @@ app.post(
 
 /* ==========================================
    PROTECTED DRAFT VALIDATION
-   Operations role required.
    ========================================== */
 
 app.post(
@@ -566,18 +760,25 @@ app.listen(PORT, "0.0.0.0", () => {
     console.log("--------------------------------");
     console.log("HAWARSAWAR API");
     console.log("--------------------------------");
-    console.log("Version: 2.0.0");
+    console.log("Version: 2.1.0");
     console.log("Port:", PORT);
+
     console.log(
         "Environment:",
         process.env.NODE_ENV || "development"
     );
+
     console.log(
         "Allowed frontend origins:",
         allowedOrigins
     );
+
     console.log("Supabase authentication: configured");
     console.log("Role authorisation: configured");
+    console.log("Cellular status endpoints: configured");
+    console.log("IMEI collection: disabled");
+    console.log("eSIM management: disabled");
+    console.log("Cell Broadcast: not connected");
     console.log("Public emergency transmission: disabled");
     console.log("Server started successfully.");
 });
