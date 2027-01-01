@@ -1,6 +1,16 @@
 
 "use strict";
 
+/*
+ * HAWARSAWAR API SERVER
+ * Version 2.3.0
+ *
+ * Authentication, administrator-approved roles,
+ * cellular integration status and persistent audit history.
+ *
+ * Public Cell Broadcast transmission is NOT implemented.
+ */
+
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -9,912 +19,663 @@ const rateLimit = require("express-rate-limit");
 const app = express();
 
 const PORT = process.env.PORT || 3000;
+const VERSION = "2.3.0";
 
 const SUPABASE_URL = (
-    process.env.SUPABASE_URL ||
-    "https://hpoiqkjwljlfmcdxctge.supabase.co"
-).replace(/\/+$/, "");
+  process.env.SUPABASE_URL ||
+  "https://hpoiqkjwljlfmcdxctge.supabase.co"
+).replace(/\/$/, "");
 
 const SUPABASE_PUBLISHABLE_KEY =
-    process.env.SUPABASE_PUBLISHABLE_KEY || "";
+  process.env.SUPABASE_PUBLISHABLE_KEY;
 
 const SUPABASE_SECRET_KEY =
-    process.env.SUPABASE_SECRET_KEY || "";
+  process.env.SUPABASE_SECRET_KEY;
 
 const allowedOrigins = [
-    "https://hawarsawar2-1.onrender.com",
-    ...(process.env.ALLOWED_ORIGIN || "")
-        .split(",")
-        .map(origin => origin.trim())
-        .filter(Boolean)
+  "https://hawarsawar2-1.onrender.com",
+  ...(process.env.ALLOWED_ORIGIN || "")
+    .split(",")
+    .map(value => value.trim())
+    .filter(Boolean)
 ];
-
-const cellularIntegration = {
-    platform: "HawarSawar",
-    integrationVersion: "1.0",
-
-    deviceIdentification: {
-        status: "not_collected",
-        imeiCollection: false,
-        explanation:
-            "HawarSawar does not collect or access device IMEI numbers."
-    },
-
-    esim: {
-        status: "not_connected",
-        explanation:
-            "An eSIM subscription is managed by the device and its mobile carrier."
-    },
-
-    government: {
-        status: "pending_official_access",
-        authorised: false
-    },
-
-    carrier: {
-        provider: "Vodafone Qatar",
-        status: "pending_official_access",
-        authorised: false
-    },
-
-    cellBroadcast: {
-        status: "not_connected",
-        authorised: false,
-        transmissionEnabled: false
-    },
-
-    publicTransmission: {
-        enabled: false,
-        permitted: false,
-        explanation:
-            "Public emergency broadcasting requires authorised government and telecommunications infrastructure."
-    }
-};
 
 app.disable("x-powered-by");
 
 app.use(helmet());
 
 app.use(cors({
-    origin: function (origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
-            return callback(null, true);
-        }
-
-        return callback(
-            new Error("Origin is not authorised.")
-        );
-    },
-    methods: ["GET", "POST", "OPTIONS"],
-    allowedHeaders: [
-        "Content-Type",
-        "Authorization",
-        "apikey"
-    ]
-}));
-
-app.use(express.json({
-    limit: "20kb"
-}));
-
-const apiLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 100,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: {
-        success: false,
-        message: "Too many requests. Please try again later."
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
     }
-});
 
-app.use("/api", apiLimiter);
+    return callback(new Error("Origin not authorised."));
+  },
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
 
+app.use(express.json({ limit: "20kb" }));
 
-// --------------------------------------------------
-// SUPABASE AUTHENTICATION
-// --------------------------------------------------
+app.use("/api", rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: "draft-8",
+  legacyHeaders: false
+}));
+
+function configurationStatus() {
+  return {
+    supabaseUrl: Boolean(SUPABASE_URL),
+    publishableKey: Boolean(SUPABASE_PUBLISHABLE_KEY),
+    secretKey: Boolean(SUPABASE_SECRET_KEY)
+  };
+}
+
+function requireSupabaseConfiguration() {
+  if (!SUPABASE_PUBLISHABLE_KEY || !SUPABASE_SECRET_KEY) {
+    throw new Error("Supabase backend configuration is incomplete.");
+  }
+}
+
+async function supabaseRequest(path, options = {}) {
+  requireSupabaseConfiguration();
+
+  const response = await fetch(`${SUPABASE_URL}${path}`, {
+    method: options.method || "GET",
+    headers: {
+      "apikey": SUPABASE_SECRET_KEY,
+      "Authorization": `Bearer ${SUPABASE_SECRET_KEY}`,
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    },
+    body: options.body
+      ? JSON.stringify(options.body)
+      : undefined,
+    signal: AbortSignal.timeout(15000)
+  });
+
+  const bodyText = await response.text();
+
+  let data = null;
+
+  try {
+    data = bodyText ? JSON.parse(bodyText) : null;
+  } catch {
+    data = bodyText;
+  }
+
+  if (!response.ok) {
+    const error = new Error("Supabase request failed.");
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
+
+/* ==========================================
+   AUTHENTICATION
+   ========================================== */
 
 async function verifySupabaseToken(token) {
-    if (!SUPABASE_PUBLISHABLE_KEY) {
-        throw new Error(
-            "Supabase publishable key is not configured."
-        );
+  if (!SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error("Supabase publishable key is not configured.");
+  }
+
+  const response = await fetch(
+    `${SUPABASE_URL}/auth/v1/user`,
+    {
+      method: "GET",
+      headers: {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": `Bearer ${token}`
+      },
+      signal: AbortSignal.timeout(15000)
     }
+  );
 
-    const response = await fetch(
-        `${SUPABASE_URL}/auth/v1/user`,
-        {
-            method: "GET",
-            headers: {
-                "apikey": SUPABASE_PUBLISHABLE_KEY,
-                "Authorization": `Bearer ${token}`,
-                "Accept": "application/json"
-            },
-            signal: AbortSignal.timeout(10000)
-        }
-    );
+  if (!response.ok) {
+    return null;
+  }
 
-    if (!response.ok) {
-        return null;
-    }
-
-    const user = await response.json();
-
-    if (!user || !user.id) {
-        return null;
-    }
-
-    return user;
+  return await response.json();
 }
 
 async function requireAuthentication(req, res, next) {
-    try {
-        const authorization =
-            req.headers.authorization || "";
+  try {
+    const header = req.headers.authorization || "";
 
-        if (!authorization.startsWith("Bearer ")) {
-            return res.status(401).json({
-                success: false,
-                message: "Authentication required."
-            });
-        }
-
-        const token = authorization.slice(7).trim();
-
-        if (!token) {
-            return res.status(401).json({
-                success: false,
-                message: "Missing access token."
-            });
-        }
-
-        const user = await verifySupabaseToken(token);
-
-        if (!user) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid or expired session."
-            });
-        }
-
-        req.user = {
-            id: user.id,
-            email: user.email || null
-        };
-
-        req.accessToken = token;
-
-        next();
-
-    } catch (error) {
-        console.error(
-            "Authentication error:",
-            error.message
-        );
-
-        res.status(503).json({
-            success: false,
-            message: "Authentication service unavailable."
-        });
+    if (!header.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required."
+      });
     }
+
+    const token = header.slice(7).trim();
+
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication token missing."
+      });
+    }
+
+    const user = await verifySupabaseToken(token);
+
+    if (!user || !user.id) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired session."
+      });
+    }
+
+    req.user = {
+      id: user.id,
+      email: user.email || null
+    };
+
+    req.accessToken = token;
+
+    next();
+  } catch (error) {
+    console.error("Authentication error:", error.message);
+
+    res.status(503).json({
+      success: false,
+      message: "Authentication service temporarily unavailable."
+    });
+  }
 }
 
+/* ==========================================
+   AUTHORISED ROLE LOOKUP
+   ========================================== */
 
-// --------------------------------------------------
-// USER ROLE MANAGEMENT
-// --------------------------------------------------
+const ALLOWED_ROLES = [
+  "operations",
+  "government_review",
+  "carrier_review"
+];
 
-async function getUserRoles(userId, accessToken) {
-    if (!SUPABASE_PUBLISHABLE_KEY) {
-        throw new Error(
-            "Supabase publishable key is not configured."
-        );
-    }
+async function getUserRoles(userId) {
+  if (!userId) return [];
 
-    const query = new URLSearchParams({
-        select: "role",
-        user_id: `eq.${userId}`
-    });
+  const params = new URLSearchParams({
+    select: "role,assigned_by",
+    user_id: `eq.${userId}`,
+    role: `in.(${ALLOWED_ROLES.join(",")})`,
+    assigned_by: "not.is.null"
+  });
 
-    const response = await fetch(
-        `${SUPABASE_URL}/rest/v1/hawarsawar_roles?${query}`,
-        {
-            method: "GET",
-            headers: {
-                "apikey": SUPABASE_PUBLISHABLE_KEY,
-                "Authorization": `Bearer ${accessToken}`,
-                "Accept": "application/json"
-            },
-            signal: AbortSignal.timeout(10000)
-        }
-    );
+  const records = await supabaseRequest(
+    `/rest/v1/hawarsawar_roles?${params.toString()}`
+  );
 
-    if (!response.ok) {
-        throw new Error(
-            `Role lookup failed: HTTP ${response.status}.`
-        );
-    }
+  if (!Array.isArray(records)) {
+    return [];
+  }
 
-    const records = await response.json();
-
-    if (!Array.isArray(records)) {
-        throw new Error("Invalid role response.");
-    }
-
-    const allowedRoles = [
-        "operations",
-        "government_review",
-        "carrier_review"
-    ];
-
-    return records
-        .map(record => record.role)
-        .filter(role => allowedRoles.includes(role));
+  return records
+    .filter(record =>
+      ALLOWED_ROLES.includes(record.role) &&
+      record.assigned_by !== null
+    )
+    .map(record => record.role);
 }
 
 function requireRole(requiredRole) {
-    return async function (req, res, next) {
-        try {
-            const roles = await getUserRoles(
-                req.user.id,
-                req.accessToken
-            );
+  return async function (req, res, next) {
+    try {
+      const roles = await getUserRoles(req.user.id);
 
-            req.roles = roles;
+      req.user.roles = roles;
 
-            if (!roles.includes(requiredRole)) {
-                return res.status(403).json({
-                    success: false,
-                    message: "You do not have permission to access this resource."
-                });
-            }
+      if (!roles.includes(requiredRole)) {
+        return res.status(403).json({
+          success: false,
+          message: "Authorised workspace role required.",
+          roles
+        });
+      }
 
-            next();
+      next();
+    } catch (error) {
+      console.error("Role lookup error:", error.message);
 
-        } catch (error) {
-            console.error(
-                "Role verification error:",
-                error.message
-            );
-
-            res.status(503).json({
-                success: false,
-                message: "Could not verify account permissions."
-            });
-        }
-    };
+      res.status(503).json({
+        success: false,
+        message: "Unable to verify workspace permissions."
+      });
+    }
+  };
 }
 
+/* ==========================================
+   CELLULAR STATUS
+   ========================================== */
 
-// --------------------------------------------------
-// CELLULAR DATABASE FUNCTIONS
-// --------------------------------------------------
+const cellularIntegration = {
+  platform: "HawarSawar",
+  integrationVersion: "1.0",
+
+  deviceIdentification: {
+    status: "not_collected",
+    imeiCollection: false,
+    explanation:
+      "HawarSawar does not collect or access device IMEI numbers."
+  },
+
+  esim: {
+    status: "not_connected",
+    explanation:
+      "An eSIM subscription is managed by the device and its mobile carrier."
+  },
+
+  government: {
+    status: "pending",
+    authorised: false
+  },
+
+  carrier: {
+    provider: "Vodafone Qatar",
+    status: "pending",
+    authorised: false
+  },
+
+  cellBroadcast: {
+    status: "not_connected",
+    authorised: false,
+    transmissionEnabled: false
+  },
+
+  publicTransmission: {
+    enabled: false,
+    permitted: false,
+    explanation:
+      "Public Cell Broadcast requires formal government and carrier authorisation."
+  }
+};
+
+/* ==========================================
+   DATABASE READ HELPERS
+   ========================================== */
 
 async function getCellularIntegrationRecords() {
-    if (!SUPABASE_SECRET_KEY) {
-        throw new Error(
-            "Supabase secret key is not configured."
-        );
-    }
+  const params = new URLSearchParams({
+    select:
+      "id,integration_name,provider,approval_status,connection_status,authorised,transmission_enabled,created_at,updated_at",
+    order: "created_at.desc"
+  });
 
-    const query = new URLSearchParams({
-        select: [
-            "id",
-            "integration_name",
-            "provider",
-            "approval_status",
-            "connection_status",
-            "authorised",
-            "transmission_enabled",
-            "created_at",
-            "updated_at"
-        ].join(","),
-        order: "created_at.asc"
-    });
-
-    const response = await fetch(
-        `${SUPABASE_URL}/rest/v1/hawarsawar_cellular_integrations?${query}`,
-        {
-            method: "GET",
-            headers: {
-                "apikey": SUPABASE_SECRET_KEY,
-                "Authorization": `Bearer ${SUPABASE_SECRET_KEY}`,
-                "Accept": "application/json"
-            },
-            signal: AbortSignal.timeout(10000)
-        }
-    );
-
-    if (!response.ok) {
-        const errorText = await response.text();
-
-        console.error(
-            "Cellular database error:",
-            response.status,
-            errorText.slice(0, 500)
-        );
-
-        throw new Error(
-            `Cellular database request failed: HTTP ${response.status}.`
-        );
-    }
-
-    const records = await response.json();
-
-    if (!Array.isArray(records)) {
-        throw new Error("Invalid cellular database response.");
-    }
-
-    return records;
+  return await supabaseRequest(
+    `/rest/v1/hawarsawar_cellular_integrations?${params.toString()}`
+  );
 }
-
-
-// --------------------------------------------------
-// PERSISTENT CELLULAR AUDIT HISTORY
-// --------------------------------------------------
 
 async function getCellularAuditRecords() {
-    if (!SUPABASE_SECRET_KEY) {
-        throw new Error(
-            "Supabase secret key is not configured."
-        );
-    }
+  const params = new URLSearchParams({
+    select:
+      "id,integration_name,operation,previous_record,new_record,changed_at,changed_by",
+    order: "changed_at.desc",
+    limit: "100"
+  });
 
-    const query = new URLSearchParams({
-        select: [
-            "id",
-            "integration_name",
-            "operation",
-            "previous_record",
-            "new_record",
-            "changed_at",
-            "changed_by"
-        ].join(","),
-        order: "changed_at.desc",
-        limit: "100"
-    });
-
-    const response = await fetch(
-        `${SUPABASE_URL}/rest/v1/hawarsawar_cellular_audit?${query}`,
-        {
-            method: "GET",
-            headers: {
-                "apikey": SUPABASE_SECRET_KEY,
-                "Authorization": `Bearer ${SUPABASE_SECRET_KEY}`,
-                "Accept": "application/json"
-            },
-            signal: AbortSignal.timeout(10000)
-        }
-    );
-
-    if (!response.ok) {
-        const errorText = await response.text();
-
-        console.error(
-            "Cellular audit database error:",
-            response.status,
-            errorText.slice(0, 500)
-        );
-
-        throw new Error(
-            `Cellular audit request failed: HTTP ${response.status}.`
-        );
-    }
-
-    const records = await response.json();
-
-    if (!Array.isArray(records)) {
-        throw new Error(
-            "Invalid cellular audit response."
-        );
-    }
-
-    return records;
+  return await supabaseRequest(
+    `/rest/v1/hawarsawar_cellular_audit?${params.toString()}`
+  );
 }
 
-
-// --------------------------------------------------
-// BASIC INFORMATION ROUTES
-// --------------------------------------------------
+/* ==========================================
+   GENERAL ROUTES
+   ========================================== */
 
 app.get("/", (req, res) => {
-    res.json({
-        success: true,
-        name: "HawarSawar",
-        version: "2.2.0",
-        status: "LIVE",
-        message: "HawarSawar backend is running."
-    });
+  res.json({
+    success: true,
+    platform: "HawarSawar",
+    version: VERSION,
+    status: "online",
+    message: "HawarSawar API server is running."
+  });
 });
 
 app.get("/api/health", (req, res) => {
-    res.json({
-        success: true,
-        status: "healthy",
-        service: "HawarSawar API",
-        version: "2.2.0",
-        timestamp: new Date().toISOString()
-    });
+  res.json({
+    success: true,
+    platform: "HawarSawar",
+    version: VERSION,
+    status: "healthy",
+    configuration: configurationStatus(),
+    timestamp: new Date().toISOString()
+  });
 });
 
 app.get("/api/integrations", (req, res) => {
-    res.json({
-        success: true,
-        integrations: [
-            {
-                name: "HawarSawar Internal API",
-                status: "AVAILABLE"
-            },
-            {
-                name: "Government Integration",
-                status: "PENDING_OFFICIAL_ACCESS"
-            },
-            {
-                name: "Vodafone Qatar",
-                status: "PENDING_OFFICIAL_ACCESS"
-            },
-            {
-                name: "Cell Broadcast",
-                status: "NOT_CONNECTED",
-                transmissionEnabled: false
-            }
-        ]
-    });
+  res.json({
+    success: true,
+    integrations: cellularIntegration
+  });
 });
 
 app.get("/api/internal/status", (req, res) => {
-    res.json({
-        success: true,
-        service: "HawarSawar Internal API",
-        status: "AVAILABLE"
-    });
+  res.json({
+    success: true,
+    platform: "HawarSawar",
+    internalStatus: "online",
+    version: VERSION
+  });
 });
 
 app.get("/api/government/status", (req, res) => {
-    res.json({
-        success: true,
-        service: "Government Integration",
-        status: "PENDING_OFFICIAL_ACCESS",
-        authorised: false,
-        transmissionEnabled: false
-    });
+  res.json({
+    success: true,
+    government: cellularIntegration.government
+  });
 });
 
 app.get("/api/vodafone/status", (req, res) => {
-    res.json({
-        success: true,
-        service: "Vodafone Qatar",
-        status: "PENDING_OFFICIAL_ACCESS",
-        authorised: false,
-        transmissionEnabled: false
-    });
+  res.json({
+    success: true,
+    carrier: cellularIntegration.carrier
+  });
 });
-
-
-// --------------------------------------------------
-// CELLULAR INFORMATION ROUTES
-// --------------------------------------------------
 
 app.get("/api/cellular/status", (req, res) => {
-    res.json({
-        success: true,
-        cellular: cellularIntegration
-    });
+  res.json({
+    success: true,
+    cellular: cellularIntegration
+  });
 });
 
+/* ==========================================
+   AUTHENTICATED USER ROUTES
+   ========================================== */
+
 app.get(
-    "/api/cellular/device",
-    requireAuthentication,
-    (req, res) => {
-        res.json({
-            success: true,
-            user: {
-                id: req.user.id
-            },
-            deviceIdentification:
-                cellularIntegration.deviceIdentification,
-            esim: cellularIntegration.esim,
-            explanation:
-                "This endpoint does not collect IMEI information or manage eSIM subscriptions."
-        });
+  "/api/auth/me",
+  requireAuthentication,
+  async (req, res) => {
+    try {
+      const roles = await getUserRoles(req.user.id);
+
+      res.json({
+        success: true,
+        user: req.user,
+        roles,
+        workspaceAccess: roles.length > 0
+      });
+    } catch (error) {
+      console.error("User role request failed:", error.message);
+
+      res.status(503).json({
+        success: false,
+        message: "Unable to load workspace roles."
+      });
     }
+  }
 );
 
 app.get(
-    "/api/cellular/government",
-    requireAuthentication,
-    requireRole("government_review"),
-    (req, res) => {
-        res.json({
-            success: true,
-            government: cellularIntegration.government,
-            publicTransmissionEnabled: false
-        });
+  "/api/auth/roles",
+  requireAuthentication,
+  async (req, res) => {
+    try {
+      const roles = await getUserRoles(req.user.id);
+
+      res.json({
+        success: true,
+        roles
+      });
+    } catch (error) {
+      res.status(503).json({
+        success: false,
+        message: "Unable to load roles."
+      });
     }
+  }
 );
 
 app.get(
-    "/api/cellular/carrier",
-    requireAuthentication,
-    requireRole("carrier_review"),
-    (req, res) => {
-        res.json({
-            success: true,
-            carrier: cellularIntegration.carrier,
-            publicTransmissionEnabled: false
-        });
-    }
+  "/api/cellular/device",
+  requireAuthentication,
+  (req, res) => {
+    res.json({
+      success: true,
+      deviceIdentification:
+        cellularIntegration.deviceIdentification,
+      esim: cellularIntegration.esim
+    });
+  }
+);
+
+/* ==========================================
+   ROLE-PROTECTED WORKSPACES
+   ========================================== */
+
+app.get(
+  "/api/cellular/government",
+  requireAuthentication,
+  requireRole("government_review"),
+  (req, res) => {
+    res.json({
+      success: true,
+      government: cellularIntegration.government
+    });
+  }
 );
 
 app.get(
-    "/api/cellular/broadcast",
-    requireAuthentication,
-    requireRole("operations"),
-    (req, res) => {
-        res.json({
-            success: true,
-            cellBroadcast: cellularIntegration.cellBroadcast,
-            publicTransmission:
-                cellularIntegration.publicTransmission
-        });
-    }
-);
-
-
-// --------------------------------------------------
-// CELLULAR DATABASE RECORDS
-// --------------------------------------------------
-
-app.get(
-    "/api/cellular/records",
-    requireAuthentication,
-    requireRole("operations"),
-    async (req, res) => {
-        try {
-            const records =
-                await getCellularIntegrationRecords();
-
-            res.json({
-                success: true,
-                source: "supabase",
-                persistent: true,
-                recordCount: records.length,
-                records
-            });
-
-        } catch (error) {
-            console.error(
-                "Cellular records error:",
-                error.message
-            );
-
-            res.status(503).json({
-                success: false,
-                message:
-                    "Could not retrieve cellular integration records."
-            });
-        }
-    }
-);
-
-
-// --------------------------------------------------
-// PERSISTENT CELLULAR AUDIT ENDPOINT
-// --------------------------------------------------
-
-app.get(
-    "/api/cellular/audit",
-    requireAuthentication,
-    requireRole("operations"),
-    async (req, res) => {
-        try {
-            const records =
-                await getCellularAuditRecords();
-
-            res.json({
-                success: true,
-                source: "supabase",
-                persistent: true,
-                recordCount: records.length,
-                records
-            });
-
-        } catch (error) {
-            console.error(
-                "Persistent cellular audit error:",
-                error.message
-            );
-
-            res.status(503).json({
-                success: false,
-                message:
-                    "Could not retrieve persistent cellular audit history."
-            });
-        }
-    }
-);
-
-
-// --------------------------------------------------
-// AUTHENTICATION AND ROLE ROUTES
-// --------------------------------------------------
-
-app.get(
-    "/api/auth/me",
-    requireAuthentication,
-    async (req, res) => {
-        try {
-            const roles = await getUserRoles(
-                req.user.id,
-                req.accessToken
-            );
-
-            res.json({
-                success: true,
-                user: req.user,
-                roles
-            });
-
-        } catch (error) {
-            console.error(
-                "User information error:",
-                error.message
-            );
-
-            res.status(503).json({
-                success: false,
-                message: "Could not retrieve user permissions."
-            });
-        }
-    }
+  "/api/cellular/carrier",
+  requireAuthentication,
+  requireRole("carrier_review"),
+  (req, res) => {
+    res.json({
+      success: true,
+      carrier: cellularIntegration.carrier
+    });
+  }
 );
 
 app.get(
-    "/api/auth/roles",
-    requireAuthentication,
-    async (req, res) => {
-        try {
-            const roles = await getUserRoles(
-                req.user.id,
-                req.accessToken
-            );
-
-            res.json({
-                success: true,
-                roles
-            });
-
-        } catch (error) {
-            console.error(
-                "Role retrieval error:",
-                error.message
-            );
-
-            res.status(503).json({
-                success: false,
-                message: "Could not retrieve account roles."
-            });
-        }
-    }
-);
-
-
-// --------------------------------------------------
-// PROTECTED WORKSPACES
-// --------------------------------------------------
-
-app.get(
-    "/api/secure/internal/status",
-    requireAuthentication,
-    requireRole("operations"),
-    (req, res) => {
-        res.json({
-            success: true,
-            workspace: "operations",
-            service: "HawarSawar Internal API",
-            status: "AVAILABLE"
-        });
-    }
+  "/api/cellular/broadcast",
+  requireAuthentication,
+  requireRole("operations"),
+  (req, res) => {
+    res.json({
+      success: true,
+      publicTransmissionEnabled: false,
+      cellBroadcast: cellularIntegration.cellBroadcast,
+      message:
+        "This endpoint provides status only. It cannot transmit public alerts."
+    });
+  }
 );
 
 app.get(
-    "/api/secure/government/status",
-    requireAuthentication,
-    requireRole("government_review"),
-    (req, res) => {
-        res.json({
-            success: true,
-            workspace: "government_review",
-            service: "Government Integration",
-            status: "PENDING_OFFICIAL_ACCESS",
-            authorised: false
-        });
-    }
+  "/api/secure/internal/status",
+  requireAuthentication,
+  requireRole("operations"),
+  (req, res) => {
+    res.json({
+      success: true,
+      internalStatus: "online",
+      roles: req.user.roles
+    });
+  }
 );
 
 app.get(
-    "/api/secure/vodafone/status",
-    requireAuthentication,
-    requireRole("carrier_review"),
-    (req, res) => {
-        res.json({
-            success: true,
-            workspace: "carrier_review",
-            service: "Vodafone Qatar",
-            status: "PENDING_OFFICIAL_ACCESS",
-            authorised: false
-        });
-    }
+  "/api/secure/government/status",
+  requireAuthentication,
+  requireRole("government_review"),
+  (req, res) => {
+    res.json({
+      success: true,
+      government: cellularIntegration.government
+    });
+  }
 );
 
+app.get(
+  "/api/secure/vodafone/status",
+  requireAuthentication,
+  requireRole("carrier_review"),
+  (req, res) => {
+    res.json({
+      success: true,
+      carrier: cellularIntegration.carrier
+    });
+  }
+);
 
-// --------------------------------------------------
-// ALERT DRAFT VALIDATION
-// --------------------------------------------------
+/* ==========================================
+   PERSISTENT CELLULAR RECORDS
+   ========================================== */
 
-function validateAlertDraft(data) {
-    if (!data || typeof data !== "object") {
-        return {
-            valid: false,
-            message: "Invalid alert data."
-        };
+app.get(
+  "/api/cellular/records",
+  requireAuthentication,
+  requireRole("operations"),
+  async (req, res) => {
+    try {
+      const records = await getCellularIntegrationRecords();
+
+      res.json({
+        success: true,
+        source: "supabase",
+        persistent: true,
+        recordCount: records.length,
+        records
+      });
+    } catch (error) {
+      console.error("Cellular records error:", error.message);
+
+      res.status(503).json({
+        success: false,
+        message: "Unable to retrieve cellular records."
+      });
     }
+  }
+);
 
-    const title =
-        typeof data.title === "string"
-            ? data.title.trim()
-            : "";
+app.get(
+  "/api/cellular/audit",
+  requireAuthentication,
+  requireRole("operations"),
+  async (req, res) => {
+    try {
+      const records = await getCellularAuditRecords();
 
-    const body =
-        typeof data.body === "string"
-            ? data.body.trim()
-            : "";
+      res.json({
+        success: true,
+        source: "supabase",
+        persistent: true,
+        recordCount: records.length,
+        records
+      });
+    } catch (error) {
+      console.error("Cellular audit error:", error.message);
 
-    const priority =
-        typeof data.priority === "string"
-            ? data.priority.toUpperCase()
-            : "NORMAL";
-
-    const allowedPriorities = [
-        "LOW",
-        "NORMAL",
-        "HIGH",
-        "CRITICAL"
-    ];
-
-    if (!title || title.length > 150) {
-        return {
-            valid: false,
-            message:
-                "Alert title is required and must not exceed 150 characters."
-        };
+      res.status(503).json({
+        success: false,
+        message: "Unable to retrieve persistent audit history."
+      });
     }
+  }
+);
 
-    if (!body || body.length > 3000) {
-        return {
-            valid: false,
-            message:
-                "Alert body is required and must not exceed 3000 characters."
-        };
-    }
+/* ==========================================
+   ALERT VALIDATION ONLY
+   ========================================== */
 
-    if (!allowedPriorities.includes(priority)) {
-        return {
-            valid: false,
-            message: "Invalid alert priority."
-        };
-    }
+function validateAlertDraft(body) {
+  const title = String(body.title || "").trim();
+  const message = String(body.message || "").trim();
 
+  if (!title || !message) {
     return {
-        valid: true,
-        alert: {
-            title,
-            body,
-            priority
-        }
+      valid: false,
+      message: "A title and message are required."
     };
+  }
+
+  if (title.length > 120 || message.length > 2000) {
+    return {
+      valid: false,
+      message: "The draft exceeds the permitted text length."
+    };
+  }
+
+  return {
+    valid: true,
+    title,
+    message
+  };
 }
 
 app.post("/api/alerts/validate", (req, res) => {
-    const result = validateAlertDraft(req.body);
+  const result = validateAlertDraft(req.body || {});
 
-    if (!result.valid) {
-        return res.status(400).json({
-            success: false,
-            message: result.message
-        });
-    }
-
-    res.json({
-        success: true,
-        message: "Alert draft validated. No alert was transmitted.",
-        alert: result.alert,
-        status: "DRAFT",
-        transmission: false
-    });
+  res.status(result.valid ? 200 : 400).json({
+    success: result.valid,
+    validationOnly: true,
+    transmissionEnabled: false,
+    ...result
+  });
 });
 
 app.post(
-    "/api/secure/alerts/validate",
-    requireAuthentication,
-    requireRole("operations"),
-    (req, res) => {
-        const result = validateAlertDraft(req.body);
+  "/api/secure/alerts/validate",
+  requireAuthentication,
+  requireRole("operations"),
+  (req, res) => {
+    const result = validateAlertDraft(req.body || {});
 
-        if (!result.valid) {
-            return res.status(400).json({
-                success: false,
-                message: result.message
-            });
-        }
-
-        res.json({
-            success: true,
-            message:
-                "Authorised operations draft validated. No public alert was transmitted.",
-            alert: result.alert,
-            status: "DRAFT",
-            transmission: false,
-            publicBroadcast: false
-        });
-    }
+    res.status(result.valid ? 200 : 400).json({
+      success: result.valid,
+      validationOnly: true,
+      transmissionEnabled: false,
+      ...result
+    });
+  }
 );
 
-
-// --------------------------------------------------
-// 404 AND ERROR HANDLING
-// --------------------------------------------------
+/* ==========================================
+   404 AND ERROR HANDLING
+   ========================================== */
 
 app.use((req, res) => {
-    res.status(404).json({
-        success: false,
-        message: "API endpoint not found."
-    });
+  res.status(404).json({
+    success: false,
+    message: "API endpoint not found."
+  });
 });
 
 app.use((error, req, res, next) => {
-    console.error(
-        "Server error:",
-        error.message
-    );
+  console.error("Server error:", error.message);
 
-    if (res.headersSent) {
-        return next(error);
-    }
-
-    res.status(500).json({
-        success: false,
-        message: "An internal server error occurred."
-    });
+  res.status(500).json({
+    success: false,
+    message: "An internal server error occurred."
+  });
 });
 
+/* ==========================================
+   START SERVER
+   ========================================== */
 
-// --------------------------------------------------
-// START SERVER
-// --------------------------------------------------
-
-app.listen(PORT, "0.0.0.0", () => {
-    console.log(
-        `HawarSawar API v2.2.0 running on port ${PORT}`
-    );
-
-    console.log(
-        "Supabase URL configured:",
-        Boolean(SUPABASE_URL)
-    );
-
-    console.log(
-        "Supabase publishable key configured:",
-        Boolean(SUPABASE_PUBLISHABLE_KEY)
-    );
-
-    console.log(
-        "Supabase secret key configured:",
-        Boolean(SUPABASE_SECRET_KEY)
-    );
-
-    console.log(
-        "Public emergency transmission: DISABLED"
-    );
+app.listen(PORT, () => {
+  console.log("-----------------------------------");
+  console.log("HAWARSAWAR API SERVER");
+  console.log("Version:", VERSION);
+  console.log("Port:", PORT);
+  console.log("Environment:", process.env.NODE_ENV || "development");
+  console.log("Supabase URL configured:", Boolean(SUPABASE_URL));
+  console.log("Publishable key configured:", Boolean(SUPABASE_PUBLISHABLE_KEY));
+  console.log("Secret key configured:", Boolean(SUPABASE_SECRET_KEY));
+  console.log("Public Cell Broadcast: DISABLED");
+  console.log("-----------------------------------");
 });
