@@ -4,7 +4,8 @@
 /* ==========================================
    HAWARSAWAR API SERVER
    Internal Coordination Platform
-   Version 2.1 - Cellular Integration Status
+   Version 2.2
+   Authentication, Roles & Cellular Database
    ========================================== */
 
 const express = require("express");
@@ -24,8 +25,10 @@ const SUPABASE_URL =
     "https://hpoiqkjwljlfmcdxctge.supabase.co";
 
 const SUPABASE_PUBLISHABLE_KEY =
-    process.env.SUPABASE_PUBLISHABLE_KEY ||
-    "sb_publishable_mc6bvUQ11fRcuCbmwRvmgg_mHjBA9g-";
+    process.env.SUPABASE_PUBLISHABLE_KEY;
+
+const SUPABASE_SECRET_KEY =
+    process.env.SUPABASE_SECRET_KEY;
 
 /* ==========================================
    CORS CONFIGURATION
@@ -169,7 +172,8 @@ async function requireAuthentication(req, res, next) {
 
         return res.status(503).json({
             success: false,
-            message: "Authentication service temporarily unavailable."
+            message:
+                "Authentication service temporarily unavailable."
         });
     }
 }
@@ -219,6 +223,71 @@ async function getUserRoles(userId, accessToken) {
 }
 
 /* ==========================================
+   SUPABASE CELLULAR DATABASE CONNECTION
+   Server-side secret key only
+   ========================================== */
+
+async function getCellularIntegrationRecords() {
+    if (!SUPABASE_SECRET_KEY) {
+        throw new Error(
+            "Supabase secret key is not configured."
+        );
+    }
+
+    const query = new URLSearchParams({
+        select: [
+            "id",
+            "integration_name",
+            "provider",
+            "approval_status",
+            "connection_status",
+            "authorised",
+            "transmission_enabled",
+            "created_at",
+            "updated_at"
+        ].join(","),
+        order: "integration_name.asc"
+    });
+
+    const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/hawarsawar_cellular_integrations?${query}`,
+        {
+            method: "GET",
+            headers: {
+                "apikey": SUPABASE_SECRET_KEY,
+                "Authorization": `Bearer ${SUPABASE_SECRET_KEY}`,
+                "Accept": "application/json"
+            },
+            signal: AbortSignal.timeout(10000)
+        }
+    );
+
+    if (!response.ok) {
+        const errorText = await response.text();
+
+        console.error(
+            "Supabase cellular database HTTP status:",
+            response.status,
+            errorText.slice(0, 500)
+        );
+
+        throw new Error(
+            `Cellular database request failed: HTTP ${response.status}.`
+        );
+    }
+
+    const records = await response.json();
+
+    if (!Array.isArray(records)) {
+        throw new Error(
+            "Invalid cellular integration database response."
+        );
+    }
+
+    return records;
+}
+
+/* ==========================================
    ROLE AUTHORISATION MIDDLEWARE
    ========================================== */
 
@@ -233,7 +302,8 @@ function requireRole(requiredRole) {
             if (!roles.includes(requiredRole)) {
                 return res.status(403).json({
                     success: false,
-                    message: "You do not have permission for this operation.",
+                    message:
+                        "You do not have permission for this operation.",
                     requiredRole
                 });
             }
@@ -259,7 +329,6 @@ function requireRole(requiredRole) {
 /* ==========================================
    CELLULAR INTEGRATION STATUS
    Informational configuration only.
-   No telecom connection is established.
    ========================================== */
 
 const cellularIntegration = {
@@ -315,7 +384,7 @@ app.get("/", (req, res) => {
         success: true,
         service: "HawarSawar API",
         message: "Backend is running.",
-        version: "2.1.0"
+        version: "2.2.0"
     });
 });
 
@@ -396,9 +465,7 @@ app.get(
     }
 );
 
-/* Device information:
-   Does not collect IMEI, phone number,
-   SIM details, or device identifiers. */
+/* Device integration information */
 
 app.get(
     "/api/cellular/device",
@@ -419,8 +486,7 @@ app.get(
     }
 );
 
-/* Government review:
-   Government review role required. */
+/* Government review */
 
 app.get(
     "/api/cellular/government",
@@ -441,8 +507,7 @@ app.get(
     }
 );
 
-/* Carrier review:
-   Carrier review role required. */
+/* Carrier review */
 
 app.get(
     "/api/cellular/carrier",
@@ -464,9 +529,7 @@ app.get(
     }
 );
 
-/* Cell Broadcast:
-   Operations role required.
-   Status only; no transmission function. */
+/* Cell Broadcast status */
 
 app.get(
     "/api/cellular/broadcast",
@@ -486,8 +549,7 @@ app.get(
     }
 );
 
-/* Internal integration overview.
-   This is a status summary, not an audit log. */
+/* Integration status summary */
 
 app.get(
     "/api/cellular/audit",
@@ -522,8 +584,44 @@ app.get(
                 }
             ],
             message:
-                "These are current configured statuses, not historical audit records."
+                "These are configured statuses, not historical audit records."
         });
+    }
+);
+
+/* ==========================================
+   PERSISTENT CELLULAR DATABASE RECORDS
+   Operations role required
+   ========================================== */
+
+app.get(
+    "/api/cellular/records",
+    requireAuthentication,
+    requireRole("operations"),
+    async (req, res) => {
+        try {
+            const records =
+                await getCellularIntegrationRecords();
+
+            res.json({
+                success: true,
+                source: "supabase",
+                persistent: true,
+                records
+            });
+
+        } catch (error) {
+            console.error(
+                "Cellular database error:",
+                error.message
+            );
+
+            res.status(503).json({
+                success: false,
+                message:
+                    "Could not retrieve cellular integration records."
+            });
+        }
     }
 );
 
@@ -760,7 +858,8 @@ app.listen(PORT, "0.0.0.0", () => {
     console.log("--------------------------------");
     console.log("HAWARSAWAR API");
     console.log("--------------------------------");
-    console.log("Version: 2.1.0");
+
+    console.log("Version: 2.2.0");
     console.log("Port:", PORT);
 
     console.log(
@@ -773,9 +872,28 @@ app.listen(PORT, "0.0.0.0", () => {
         allowedOrigins
     );
 
+    console.log(
+        "Supabase URL:",
+        SUPABASE_URL
+    );
+
+    console.log(
+        "Supabase publishable key:",
+        SUPABASE_PUBLISHABLE_KEY
+            ? "Configured"
+            : "Missing"
+    );
+
+    console.log(
+        "Supabase secret key:",
+        SUPABASE_SECRET_KEY
+            ? "Configured"
+            : "Missing"
+    );
+
     console.log("Supabase authentication: configured");
     console.log("Role authorisation: configured");
-    console.log("Cellular status endpoints: configured");
+    console.log("Cellular database endpoint: configured");
     console.log("IMEI collection: disabled");
     console.log("eSIM management: disabled");
     console.log("Cell Broadcast: not connected");
