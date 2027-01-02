@@ -17,10 +17,7 @@
         <p>Emergency Coordination Platform</p>
       </div>
     </div>
-    <span class="system-status">
-      <span class="status-dot"></span>
-      API connected
-    </span>
+    <span class="system-status">Checking API...</span>
   </header>
 
   <main>
@@ -30,22 +27,39 @@
       <p>Internal monitoring, account access and integration status.</p>
     </section>
 
+    <section class="panel" id="login-panel">
+      <h3>Account authentication</h3>
+      <p id="account-status">Not signed in</p>
+
+      <form id="login-form">
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password"
+          autocomplete="current-password" required>
+
+        <button type="submit" id="login-button">Sign in</button>
+      </form>
+
+      <button type="button" id="logout-button" hidden>
+        Sign out
+      </button>
+
+      <p id="auth-message" role="status"></p>
+      <p id="account-email">No active session</p>
+    </section>
+
     <section class="cards">
       <article class="panel">
-        <h3>Account</h3>
-        <p id="account-status">Checking account...</p>
-        <p id="account-email">Not loaded</p>
-      </article>
-
-      <article class="panel">
         <h3>Workspace Access</h3>
-        <p id="workspace-status">Checking permissions...</p>
-        <p id="workspace-roles">Roles: loading...</p>
+        <p id="workspace-status">Sign-in required</p>
+        <p id="workspace-roles">Roles: not loaded</p>
       </article>
 
       <article class="panel">
         <h3>Administrator</h3>
-        <p id="admin-status">Checking bootstrap...</p>
+        <p id="admin-status">Administrator status requires sign-in</p>
         <p>Administrator activation is restricted.</p>
       </article>
 
