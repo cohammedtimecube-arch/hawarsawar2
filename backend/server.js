@@ -3,10 +3,11 @@
 
 /*
  * HAWARSAWAR API SERVER
- * Version 2.6.0
+ * Version 2.7.0
  *
  * Supabase authentication
  * Role-based access control
+ * Secure administrator RPC authentication
  * Administrator bootstrap
  * Role approval and revocation
  * Persistent audit history
@@ -21,24 +22,19 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
+const crypto = require("crypto");
 
 const app = express();
 
 const PORT = Number(process.env.PORT || 3000);
+const VERSION = "2.7.0";
 
-const VERSION = "2.6.0";
-
-const SUPABASE_URL =
-  process.env.SUPABASE_URL;
-
+const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_PUBLISHABLE_KEY =
   process.env.SUPABASE_PUBLISHABLE_KEY;
-
 const SUPABASE_SECRET_KEY =
   process.env.SUPABASE_SECRET_KEY;
-
-const ALLOWED_ORIGIN =
-  process.env.ALLOWED_ORIGIN;
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN;
 
 const ADMIN_USER_IDS = (
   process.env.HAWARSawar_ADMIN_USER_IDS ||
@@ -72,8 +68,28 @@ if (
   process.exit(1);
 }
 
-if (!SUPABASE_URL.startsWith("https://")) {
-  console.error("SUPABASE_URL must use HTTPS.");
+let parsedSupabaseURL;
+let parsedAllowedOrigin;
+
+try {
+  parsedSupabaseURL = new URL(SUPABASE_URL);
+  parsedAllowedOrigin = new URL(ALLOWED_ORIGIN);
+
+  if (
+    parsedSupabaseURL.protocol !== "https:" ||
+    parsedAllowedOrigin.protocol !== "https:"
+  ) {
+    throw new Error("HTTPS required.");
+  }
+} catch {
+  console.error("Invalid Supabase URL or allowed origin.");
+  process.exit(1);
+}
+
+if (
+  ADMIN_USER_IDS.some(id => !isUUID(id))
+) {
+  console.error("Administrator allowlist contains an invalid UUID.");
   process.exit(1);
 }
 
@@ -88,7 +104,8 @@ app.use(cors({
     "Content-Type",
     "Authorization",
     "Accept",
-    "apikey"
+    "apikey",
+    "x-admin-bootstrap-secret"
   ]
 }));
 
@@ -110,6 +127,13 @@ const authenticationLimiter = rateLimit({
   legacyHeaders: false
 });
 
+const administratorLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false
+});
+
 app.use(generalLimiter);
 
 function sendError(res, status, message) {
@@ -124,6 +148,23 @@ function isUUID(value) {
   return typeof value === "string" &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
+
+function safeError(error) {
+  console.error("Internal error:", error.message);
+
+  return {
+    success: false,
+    error: "The requested operation could not be completed.",
+    version: VERSION
+  };
+}
+
+/*
+ * SERVICE-ROLE REQUEST
+ *
+ * For server-side database reads only.
+ * Never use this helper for user-authorised RPCs.
+ */
 
 async function supabaseRequest(path, options = {}) {
   const response = await fetch(
@@ -160,6 +201,52 @@ async function supabaseRequest(path, options = {}) {
 
   return data;
 }
+
+/*
+ * USER-AUTHENTICATED REQUEST
+ *
+ * Uses the signed-in user's access token.
+ * Supabase can therefore resolve auth.uid()
+ * inside SECURITY DEFINER RPC functions.
+ */
+
+async function supabaseUserRequest(path, token, options = {}) {
+  const response = await fetch(
+    `${SUPABASE_URL}${path}`,
+    {
+      ...options,
+      headers: {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    }
+  );
+
+  const body = await response.text();
+
+  let data;
+
+  try {
+    data = body ? JSON.parse(body) : null;
+  } catch {
+    data = { message: "Invalid database response" };
+  }
+
+  if (!response.ok) {
+    const error = new Error(
+      data?.message || data?.error || "Authenticated database request failed"
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
+
+/* AUTHENTICATION */
 
 async function verifyAccessToken(token) {
   const response = await fetch(
@@ -211,11 +298,7 @@ async function requireAuthentication(req, res, next) {
       req.headers.authorization || "";
 
     if (!authorization.startsWith("Bearer ")) {
-      return sendError(
-        res,
-        401,
-        "Authentication required."
-      );
+      return sendError(res, 401, "Authentication required.");
     }
 
     const token = authorization.slice(7).trim();
@@ -235,9 +318,10 @@ async function requireAuthentication(req, res, next) {
     }
 
     req.user = user;
+    req.accessToken = token;
     req.userRoles = await getUserRoles(user.id);
 
-    next();
+    return next();
 
   } catch (error) {
     console.error("Authentication error:", error.message);
@@ -260,7 +344,7 @@ function requireRole(role) {
       );
     }
 
-    next();
+    return next();
   };
 }
 
@@ -273,17 +357,25 @@ function requireAdministrator(req, res, next) {
     );
   }
 
-  next();
+  return next();
 }
 
-function safeError(error) {
-  console.error("Internal error:", error.message);
+function verifyBootstrapSecret(suppliedSecret) {
+  if (
+    typeof suppliedSecret !== "string" ||
+    typeof ADMIN_BOOTSTRAP_SECRET !== "string"
+  ) {
+    return false;
+  }
 
-  return {
-    success: false,
-    error: "The requested operation could not be completed.",
-    version: VERSION
-  };
+  const supplied = Buffer.from(suppliedSecret, "utf8");
+  const expected = Buffer.from(ADMIN_BOOTSTRAP_SECRET, "utf8");
+
+  if (supplied.length !== expected.length) {
+    return false;
+  }
+
+  return crypto.timingSafeEqual(supplied, expected);
 }
 
 /* PUBLIC HEALTH */
@@ -313,31 +405,25 @@ app.get("/api/integrations", (req, res) => {
   res.json({
     success: true,
     version: VERSION,
-
     integrations: {
       government: {
         authorised: false,
         status: "pending"
       },
-
       carrier: {
         authorised: false,
         status: "pending"
       },
-
       cellular: {
         connected: false,
         status: "not_connected"
       },
-
       imei: {
         collectionEnabled: false
       },
-
       esim: {
         connected: false
       },
-
       cellBroadcast: {
         connected: false,
         authorised: false,
@@ -377,39 +463,31 @@ app.get("/api/cellular/status", (req, res) => {
   });
 });
 
-/* AUTHENTICATION */
+/* AUTHENTICATION ENDPOINTS */
+
+function sendCurrentUser(req, res) {
+  return res.json({
+    success: true,
+    user: {
+      id: req.user.id,
+      email: req.user.email || null
+    },
+    roles: req.userRoles,
+    version: VERSION
+  });
+}
 
 app.post(
   "/api/auth/me",
   authenticationLimiter,
   requireAuthentication,
-  (req, res) => {
-    res.json({
-      success: true,
-      user: {
-        id: req.user.id,
-        email: req.user.email || null
-      },
-      roles: req.userRoles,
-      version: VERSION
-    });
-  }
+  sendCurrentUser
 );
 
 app.get(
   "/api/auth/me",
   requireAuthentication,
-  (req, res) => {
-    res.json({
-      success: true,
-      user: {
-        id: req.user.id,
-        email: req.user.email || null
-      },
-      roles: req.userRoles,
-      version: VERSION
-    });
-  }
+  sendCurrentUser
 );
 
 app.get(
@@ -433,7 +511,8 @@ app.get(
     res.json({
       success: true,
       user: req.user.id,
-      roles: req.userRoles
+      roles: req.userRoles,
+      version: VERSION
     });
   }
 );
@@ -490,12 +569,10 @@ app.get(
         "?singleton=eq.true&select=completed_at,completed_by"
       );
 
-      res.json({
+      return res.json({
         success: true,
         administrator: true,
-        bootstrapCompleted: Boolean(
-          state?.[0]?.completed_at
-        ),
+        bootstrapCompleted: Boolean(state?.[0]?.completed_at),
         version: VERSION
       });
 
@@ -510,17 +587,19 @@ app.get(
  *
  * Requires:
  * - Verified Supabase session.
- * - User ID in server-side allowlist.
+ * - Server-side administrator allowlist.
  * - Bootstrap secret stored only in Render.
+ * - Database-side administrator allowlist.
  * - One-time database bootstrap function.
  *
- * Do not use this endpoint until a trusted adult
- * has reviewed and approved the administrator setup.
+ * This endpoint must not be called until the
+ * database function and adult-supervised setup
+ * have been reviewed.
  */
 
 app.post(
   "/api/admin/bootstrap",
-  authenticationLimiter,
+  administratorLimiter,
   requireAuthentication,
   async (req, res) => {
     try {
@@ -535,24 +614,7 @@ app.post(
       const suppliedSecret =
         req.headers["x-admin-bootstrap-secret"];
 
-      if (
-        typeof suppliedSecret !== "string" ||
-        suppliedSecret.length !== ADMIN_BOOTSTRAP_SECRET.length
-      ) {
-        return sendError(res, 403, "Bootstrap denied.");
-      }
-
-      const crypto = require("crypto");
-
-      const suppliedBuffer = Buffer.from(suppliedSecret);
-      const expectedBuffer = Buffer.from(ADMIN_BOOTSTRAP_SECRET);
-
-      if (
-        !crypto.timingSafeEqual(
-          suppliedBuffer,
-          expectedBuffer
-        )
-      ) {
+      if (!verifyBootstrapSecret(suppliedSecret)) {
         return sendError(res, 403, "Bootstrap denied.");
       }
 
@@ -564,21 +626,23 @@ app.post(
         );
       }
 
-      const result = await supabaseRequest(
+      /*
+       * No p_actor or p_target parameters.
+       * The database obtains the actor using auth.uid().
+       */
+
+      await supabaseUserRequest(
         "/rest/v1/rpc/hawarsawar_admin_bootstrap",
+        req.accessToken,
         {
           method: "POST",
-          body: JSON.stringify({
-            p_actor: req.user.id,
-            p_target: req.user.id
-          })
+          body: JSON.stringify({})
         }
       );
 
-      res.json({
+      return res.json({
         success: true,
         message: "Bootstrap function completed.",
-        result,
         version: VERSION
       });
 
@@ -596,108 +660,76 @@ app.post(
 
 /* ADMIN ROLE MANAGEMENT */
 
+async function changeRole(req, res, action) {
+  try {
+    const { targetUserId, role } = req.body || {};
+
+    if (
+      !isUUID(targetUserId) ||
+      !ALLOWED_ROLES.includes(role)
+    ) {
+      return sendError(
+        res,
+        400,
+        "Invalid target user or role."
+      );
+    }
+
+    if (targetUserId === req.user.id) {
+      return sendError(
+        res,
+        403,
+        "Self-directed role changes are not permitted."
+      );
+    }
+
+    await supabaseUserRequest(
+      "/rest/v1/rpc/hawarsawar_admin_change_role",
+      req.accessToken,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          p_target: targetUserId,
+          p_role: role,
+          p_action: action
+        })
+      }
+    );
+
+    return res.json({
+      success: true,
+      message:
+        action === "approved"
+          ? "Role approval recorded."
+          : "Role revocation recorded.",
+      version: VERSION
+    });
+
+  } catch (error) {
+    console.error("Role change failed:", error.message);
+
+    return sendError(
+      res,
+      409,
+      "The role change could not be completed."
+    );
+  }
+}
+
 app.post(
   "/api/admin/roles/approve",
+  administratorLimiter,
   requireAuthentication,
   requireAdministrator,
-  async (req, res) => {
-    try {
-      const { targetUserId, role } = req.body;
-
-      if (
-        !isUUID(targetUserId) ||
-        !ALLOWED_ROLES.includes(role)
-      ) {
-        return sendError(
-          res,
-          400,
-          "Invalid target user or role."
-        );
-      }
-
-      if (targetUserId === req.user.id) {
-        return sendError(
-          res,
-          403,
-          "Self-approval is not permitted."
-        );
-      }
-
-      await supabaseRequest(
-        "/rest/v1/rpc/hawarsawar_admin_change_role",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            p_actor: req.user.id,
-            p_target: targetUserId,
-            p_role: role,
-            p_action: "approved"
-          })
-        }
-      );
-
-      res.json({
-        success: true,
-        message: "Role approval recorded.",
-        version: VERSION
-      });
-
-    } catch (error) {
-      return res.status(409).json(safeError(error));
-    }
-  }
+  (req, res) => changeRole(req, res, "approved")
 );
 
 app.post(
   "/api/admin/roles/revoke",
+  administratorLimiter,
   requireAuthentication,
   requireAdministrator,
-  async (req, res) => {
-    try {
-      const { targetUserId, role } = req.body;
-
-      if (
-        !isUUID(targetUserId) ||
-        !ALLOWED_ROLES.includes(role)
-      ) {
-        return sendError(
-          res,
-          400,
-          "Invalid target user or role."
-        );
-      }
-
-      if (targetUserId === req.user.id) {
-        return sendError(
-          res,
-          403,
-          "Self-revocation is not permitted through this endpoint."
-        );
-      }
-
-      await supabaseRequest(
-        "/rest/v1/rpc/hawarsawar_admin_change_role",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            p_actor: req.user.id,
-            p_target: targetUserId,
-            p_role: role,
-            p_action: "revoked"
-          })
-        }
-      );
-
-      res.json({
-        success: true,
-        message: "Role revocation recorded.",
-        version: VERSION
-      });
-
-    } catch (error) {
-      return res.status(409).json(safeError(error));
-    }
-  }
+  (req, res) => changeRole(req, res, "revoked")
 );
 
 /* AUDIT HISTORY */
@@ -714,7 +746,7 @@ app.get(
         "&order=created_at.desc&limit=100"
       );
 
-      res.json({
+      return res.json({
         success: true,
         records,
         version: VERSION
@@ -733,7 +765,7 @@ app.post(
   requireAuthentication,
   requireRole("operations"),
   (req, res) => {
-    const { title, message, language } = req.body;
+    const { title, message, language } = req.body || {};
 
     if (
       typeof title !== "string" ||
@@ -761,7 +793,7 @@ app.post(
       );
     }
 
-    res.json({
+    return res.json({
       success: true,
       validated: true,
       stored: false,
@@ -775,7 +807,7 @@ app.post(
 /* UNKNOWN ROUTES */
 
 app.use((req, res) => {
-  sendError(res, 404, "Endpoint not found.");
+  return sendError(res, 404, "Endpoint not found.");
 });
 
 /* ERROR HANDLER */
@@ -787,7 +819,7 @@ app.use((error, req, res, next) => {
     return next(error);
   }
 
-  sendError(
+  return sendError(
     res,
     500,
     "Internal server error."
