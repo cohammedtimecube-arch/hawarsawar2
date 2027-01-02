@@ -3,29 +3,33 @@
 
 /*
  * HAWARSAWAR API SERVER
- * Version 2.5.0
+ * Version 2.6.0
  *
- * Secure authentication, administrator bootstrap,
- * administrator-approved roles and audit history.
+ * Supabase authentication
+ * Role-based access control
+ * Administrator bootstrap
+ * Role approval and revocation
+ * Persistent audit history
+ * Integration monitoring
+ * Alert draft validation
  *
- * Public Cell Broadcast transmission is NOT implemented.
+ * PUBLIC CELL BROADCAST TRANSMISSION:
+ * NOT IMPLEMENTED.
  */
 
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
-const crypto = require("crypto");
 
 const app = express();
 
-const PORT = process.env.PORT || 3000;
-const VERSION = "2.5.0";
+const PORT = Number(process.env.PORT || 3000);
 
-const SUPABASE_URL = (
-  process.env.SUPABASE_URL ||
-  "https://hpoiqkjwljlfmcdxctge.supabase.co"
-).replace(/\/$/, "");
+const VERSION = "2.6.0";
+
+const SUPABASE_URL =
+  process.env.SUPABASE_URL;
 
 const SUPABASE_PUBLISHABLE_KEY =
   process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -33,205 +37,21 @@ const SUPABASE_PUBLISHABLE_KEY =
 const SUPABASE_SECRET_KEY =
   process.env.SUPABASE_SECRET_KEY;
 
-/*
- * Keep these variables private in Render.
- * Support both the conventional uppercase names
- * and the previously configured mixed-case names.
- */
+const ALLOWED_ORIGIN =
+  process.env.ALLOWED_ORIGIN;
 
 const ADMIN_USER_IDS = (
-  process.env.HAWARSAWAR_ADMIN_USER_IDS ||
   process.env.HAWARSawar_ADMIN_USER_IDS ||
+  process.env.HAWARSAWAR_ADMIN_USER_IDS ||
   ""
 )
   .split(",")
-  .map(value => value.trim().toLowerCase())
+  .map(value => value.trim())
   .filter(Boolean);
 
 const ADMIN_BOOTSTRAP_SECRET =
-  process.env.HAWARSAWAR_ADMIN_BOOTSTRAP_SECRET ||
-  process.env.HAWARSawar_ADMIN_BOOTSTRAP_SECRET;
-
-const allowedOrigins = [
-  "https://hawarsawar2-1.onrender.com",
-  ...(process.env.ALLOWED_ORIGIN || "")
-    .split(",")
-    .map(value => value.trim())
-    .filter(Boolean)
-];
-
-app.disable("x-powered-by");
-
-app.use(helmet());
-
-app.use(cors({
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    return callback(new Error("Origin not authorised."));
-  },
-  methods: ["GET", "POST", "OPTIONS"],
-  allowedHeaders: [
-    "Content-Type",
-    "Authorization",
-    "X-HawarSawar-Bootstrap-Secret"
-  ]
-}));
-
-app.use(express.json({ limit: "20kb" }));
-
-app.use("/api", rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 100,
-  standardHeaders: "draft-8",
-  legacyHeaders: false
-}));
-
-const bootstrapRateLimit = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  limit: 5,
-  standardHeaders: "draft-8",
-  legacyHeaders: false
-});
-
-/* ==========================================
-   CONFIGURATION
-   ========================================== */
-
-function configurationStatus() {
-  return {
-    supabaseUrl: Boolean(SUPABASE_URL),
-    publishableKey: Boolean(SUPABASE_PUBLISHABLE_KEY),
-    secretKey: Boolean(SUPABASE_SECRET_KEY),
-    administratorAllowlistConfigured:
-      ADMIN_USER_IDS.length > 0,
-    bootstrapSecretConfigured:
-      Boolean(ADMIN_BOOTSTRAP_SECRET)
-  };
-}
-
-function requireSupabaseConfiguration() {
-  if (!SUPABASE_PUBLISHABLE_KEY || !SUPABASE_SECRET_KEY) {
-    throw new Error("Supabase backend configuration is incomplete.");
-  }
-}
-
-async function supabaseRequest(path, options = {}) {
-  requireSupabaseConfiguration();
-
-  const response = await fetch(`${SUPABASE_URL}${path}`, {
-    method: options.method || "GET",
-    headers: {
-      "apikey": SUPABASE_SECRET_KEY,
-      "Authorization": `Bearer ${SUPABASE_SECRET_KEY}`,
-      "Content-Type": "application/json",
-      ...(options.headers || {})
-    },
-    body: options.body
-      ? JSON.stringify(options.body)
-      : undefined,
-    signal: AbortSignal.timeout(15000)
-  });
-
-  const bodyText = await response.text();
-
-  let data = null;
-
-  try {
-    data = bodyText ? JSON.parse(bodyText) : null;
-  } catch {
-    data = bodyText;
-  }
-
-  if (!response.ok) {
-    const error = new Error("Supabase request failed.");
-    error.status = response.status;
-    throw error;
-  }
-
-  return data;
-}
-
-/* ==========================================
-   AUTHENTICATION
-   ========================================== */
-
-async function verifySupabaseToken(token) {
-  if (!SUPABASE_PUBLISHABLE_KEY) {
-    throw new Error("Supabase publishable key is not configured.");
-  }
-
-  const response = await fetch(
-    `${SUPABASE_URL}/auth/v1/user`,
-    {
-      method: "GET",
-      headers: {
-        "apikey": SUPABASE_PUBLISHABLE_KEY,
-        "Authorization": `Bearer ${token}`
-      },
-      signal: AbortSignal.timeout(15000)
-    }
-  );
-
-  if (!response.ok) {
-    return null;
-  }
-
-  return await response.json();
-}
-
-async function requireAuthentication(req, res, next) {
-  try {
-    const header = req.headers.authorization || "";
-
-    if (!header.startsWith("Bearer ")) {
-      return res.status(401).json({
-        success: false,
-        message: "Authentication required."
-      });
-    }
-
-    const token = header.slice(7).trim();
-
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: "Authentication token missing."
-      });
-    }
-
-    const user = await verifySupabaseToken(token);
-
-    if (!user || !user.id) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid or expired session."
-      });
-    }
-
-    req.user = {
-      id: user.id,
-      email: user.email || null
-    };
-
-    req.accessToken = token;
-
-    next();
-  } catch (error) {
-    console.error("Authentication error:", error.message);
-
-    res.status(503).json({
-      success: false,
-      message: "Authentication service temporarily unavailable."
-    });
-  }
-}
-
-/* ==========================================
-   AUTHORISED ROLE LOOKUP
-   ========================================== */
+  process.env.HAWARSawar_ADMIN_BOOTSTRAP_SECRET ||
+  process.env.HAWARSAWAR_ADMIN_BOOTSTRAP_SECRET;
 
 const ALLOWED_ROLES = [
   "admin",
@@ -240,811 +60,748 @@ const ALLOWED_ROLES = [
   "carrier_review"
 ];
 
-async function getUserRoles(userId) {
-  if (!userId) return [];
+const appStartedAt = new Date().toISOString();
 
-  const params = new URLSearchParams({
-    select: "role,assigned_by",
-    user_id: `eq.${userId}`,
-    role: `in.(${ALLOWED_ROLES.join(",")})`,
-    assigned_by: "not.is.null"
+if (
+  !SUPABASE_URL ||
+  !SUPABASE_PUBLISHABLE_KEY ||
+  !SUPABASE_SECRET_KEY ||
+  !ALLOWED_ORIGIN
+) {
+  console.error("Missing required environment variables.");
+  process.exit(1);
+}
+
+if (!SUPABASE_URL.startsWith("https://")) {
+  console.error("SUPABASE_URL must use HTTPS.");
+  process.exit(1);
+}
+
+app.disable("x-powered-by");
+
+app.use(helmet());
+
+app.use(cors({
+  origin: ALLOWED_ORIGIN,
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization",
+    "Accept",
+    "apikey"
+  ]
+}));
+
+app.use(express.json({
+  limit: "32kb"
+}));
+
+const generalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: "draft-8",
+  legacyHeaders: false
+});
+
+const authenticationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-8",
+  legacyHeaders: false
+});
+
+app.use(generalLimiter);
+
+function sendError(res, status, message) {
+  return res.status(status).json({
+    success: false,
+    error: message,
+    version: VERSION
   });
-
-  const records = await supabaseRequest(
-    `/rest/v1/hawarsawar_roles?${params.toString()}`
-  );
-
-  if (!Array.isArray(records)) {
-    return [];
-  }
-
-  return records
-    .filter(record =>
-      ALLOWED_ROLES.includes(record.role) &&
-      record.assigned_by !== null
-    )
-    .map(record => record.role);
 }
 
-function requireRole(requiredRole) {
-  return async function (req, res, next) {
-    try {
-      const roles = await getUserRoles(req.user.id);
-
-      req.user.roles = roles;
-
-      if (!roles.includes(requiredRole)) {
-        return res.status(403).json({
-          success: false,
-          message: "Authorised workspace role required.",
-          roles
-        });
-      }
-
-      next();
-    } catch (error) {
-      console.error("Role lookup error:", error.message);
-
-      res.status(503).json({
-        success: false,
-        message: "Unable to verify workspace permissions."
-      });
-    }
-  };
-}
-
-/* ==========================================
-   ADMINISTRATOR SECURITY HELPERS
-   ========================================== */
-
-function isBootstrapAllowed(userId) {
-  return ADMIN_USER_IDS.includes(
-    String(userId || "").toLowerCase()
-  );
-}
-
-function constantTimeSecretMatch(provided, expected) {
-  if (
-    typeof provided !== "string" ||
-    typeof expected !== "string"
-  ) {
-    return false;
-  }
-
-  const providedBuffer = Buffer.from(provided);
-  const expectedBuffer = Buffer.from(expected);
-
-  if (providedBuffer.length !== expectedBuffer.length) {
-    return false;
-  }
-
-  return crypto.timingSafeEqual(
-    providedBuffer,
-    expectedBuffer
-  );
-}
-
-function validUuid(value) {
+function isUUID(value) {
   return typeof value === "string" &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
-async function getBootstrapState() {
-  const params = new URLSearchParams({
-    select: "completed_at",
-    singleton: "eq.true",
-    limit: "1"
-  });
-
-  const records = await supabaseRequest(
-    `/rest/v1/hawarsawar_admin_bootstrap_state?${params.toString()}`
+async function supabaseRequest(path, options = {}) {
+  const response = await fetch(
+    `${SUPABASE_URL}${path}`,
+    {
+      ...options,
+      headers: {
+        "apikey": SUPABASE_SECRET_KEY,
+        "Authorization": `Bearer ${SUPABASE_SECRET_KEY}`,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    }
   );
 
-  if (!Array.isArray(records) || records.length !== 1) {
-    throw new Error("Bootstrap state unavailable.");
+  const body = await response.text();
+
+  let data;
+
+  try {
+    data = body ? JSON.parse(body) : null;
+  } catch {
+    data = { message: "Invalid database response" };
   }
 
-  return {
-    completed: Boolean(records[0].completed_at)
+  if (!response.ok) {
+    const error = new Error(
+      data?.message || data?.error || "Database request failed"
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
+
+async function verifyAccessToken(token) {
+  const response = await fetch(
+    `${SUPABASE_URL}/auth/v1/user`,
+    {
+      method: "GET",
+      headers: {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": `Bearer ${token}`
+      }
+    }
+  );
+
+  if (!response.ok) {
+    return null;
+  }
+
+  const user = await response.json();
+
+  if (!isUUID(user.id)) {
+    return null;
+  }
+
+  return user;
+}
+
+async function getUserRoles(userId) {
+  const rows = await supabaseRequest(
+    `/rest/v1/hawarsawar_roles` +
+    `?user_id=eq.${encodeURIComponent(userId)}` +
+    `&select=role,assigned_by`
+  );
+
+  if (!Array.isArray(rows)) {
+    return [];
+  }
+
+  return rows
+    .filter(row =>
+      ALLOWED_ROLES.includes(row.role) &&
+      row.assigned_by !== null
+    )
+    .map(row => row.role);
+}
+
+async function requireAuthentication(req, res, next) {
+  try {
+    const authorization =
+      req.headers.authorization || "";
+
+    if (!authorization.startsWith("Bearer ")) {
+      return sendError(
+        res,
+        401,
+        "Authentication required."
+      );
+    }
+
+    const token = authorization.slice(7).trim();
+
+    if (!token) {
+      return sendError(res, 401, "Invalid session.");
+    }
+
+    const user = await verifyAccessToken(token);
+
+    if (!user) {
+      return sendError(
+        res,
+        401,
+        "Session is invalid or expired."
+      );
+    }
+
+    req.user = user;
+    req.userRoles = await getUserRoles(user.id);
+
+    next();
+
+  } catch (error) {
+    console.error("Authentication error:", error.message);
+
+    return sendError(
+      res,
+      503,
+      "Authentication service unavailable."
+    );
+  }
+}
+
+function requireRole(role) {
+  return (req, res, next) => {
+    if (!req.userRoles?.includes(role)) {
+      return sendError(
+        res,
+        403,
+        "Required workspace permission is missing."
+      );
+    }
+
+    next();
   };
 }
 
-/*
- * RPC requests use the private server-side service key.
- * Never accept p_actor from browser input.
- */
-
-async function callAdminBootstrap(actorId) {
-  return await supabaseRequest(
-    "/rest/v1/rpc/hawarsawar_admin_bootstrap",
-    {
-      method: "POST",
-      body: {
-        p_actor: actorId,
-        p_target: actorId
-      }
-    }
-  );
-}
-
-async function callAdminRoleChange(
-  actorId,
-  targetId,
-  role,
-  action
-) {
-  return await supabaseRequest(
-    "/rest/v1/rpc/hawarsawar_admin_change_role",
-    {
-      method: "POST",
-      body: {
-        p_actor: actorId,
-        p_target: targetId,
-        p_role: role,
-        p_action: action
-      }
-    }
-  );
-}
-
-/* ==========================================
-   CELLULAR STATUS
-   ========================================== */
-
-const cellularIntegration = {
-  platform: "HawarSawar",
-  integrationVersion: "1.0",
-
-  deviceIdentification: {
-    status: "not_collected",
-    imeiCollection: false,
-    explanation:
-      "HawarSawar does not collect or access device IMEI numbers."
-  },
-
-  esim: {
-    status: "not_connected",
-    explanation:
-      "An eSIM subscription is managed by the device and its mobile carrier."
-  },
-
-  government: {
-    status: "pending",
-    authorised: false
-  },
-
-  carrier: {
-    provider: "Vodafone Qatar",
-    status: "pending",
-    authorised: false
-  },
-
-  cellBroadcast: {
-    status: "not_connected",
-    authorised: false,
-    transmissionEnabled: false
-  },
-
-  publicTransmission: {
-    enabled: false,
-    permitted: false,
-    explanation:
-      "Public Cell Broadcast requires formal government and carrier authorisation."
+function requireAdministrator(req, res, next) {
+  if (!req.userRoles?.includes("admin")) {
+    return sendError(
+      res,
+      403,
+      "Administrator permission required."
+    );
   }
-};
 
-/* ==========================================
-   DATABASE READ HELPERS
-   ========================================== */
-
-async function getCellularIntegrationRecords() {
-  const params = new URLSearchParams({
-    select:
-      "id,integration_name,provider,approval_status,connection_status,authorised,transmission_enabled,created_at,updated_at",
-    order: "created_at.desc"
-  });
-
-  return await supabaseRequest(
-    `/rest/v1/hawarsawar_cellular_integrations?${params.toString()}`
-  );
+  next();
 }
 
-async function getCellularAuditRecords() {
-  const params = new URLSearchParams({
-    select:
-      "id,integration_name,operation,previous_record,new_record,changed_at,changed_by",
-    order: "changed_at.desc",
-    limit: "100"
-  });
+function safeError(error) {
+  console.error("Internal error:", error.message);
 
-  return await supabaseRequest(
-    `/rest/v1/hawarsawar_cellular_audit?${params.toString()}`
-  );
+  return {
+    success: false,
+    error: "The requested operation could not be completed.",
+    version: VERSION
+  };
 }
 
-/* ==========================================
-   GENERAL ROUTES
-   ========================================== */
+/* PUBLIC HEALTH */
 
 app.get("/", (req, res) => {
   res.json({
-    success: true,
-    platform: "HawarSawar",
+    name: "HawarSawar API",
     version: VERSION,
     status: "online",
-    message: "HawarSawar API server is running."
+    transmission: "disabled"
   });
 });
 
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
-    platform: "HawarSawar",
+    status: "online",
     version: VERSION,
-    status: "healthy",
-    configuration: configurationStatus(),
-    timestamp: new Date().toISOString()
+    startedAt: appStartedAt,
+    transmissionEnabled: false
   });
 });
+
+/* INTEGRATION STATUS */
 
 app.get("/api/integrations", (req, res) => {
   res.json({
     success: true,
-    integrations: cellularIntegration
+    version: VERSION,
+
+    integrations: {
+      government: {
+        authorised: false,
+        status: "pending"
+      },
+
+      carrier: {
+        authorised: false,
+        status: "pending"
+      },
+
+      cellular: {
+        connected: false,
+        status: "not_connected"
+      },
+
+      imei: {
+        collectionEnabled: false
+      },
+
+      esim: {
+        connected: false
+      },
+
+      cellBroadcast: {
+        connected: false,
+        authorised: false,
+        transmissionEnabled: false
+      }
+    }
   });
 });
 
 app.get("/api/internal/status", (req, res) => {
   res.json({
     success: true,
-    platform: "HawarSawar",
-    internalStatus: "online",
+    status: "internal monitoring available",
     version: VERSION
   });
 });
 
 app.get("/api/government/status", (req, res) => {
   res.json({
-    success: true,
-    government: cellularIntegration.government
+    authorised: false,
+    status: "government approval pending"
   });
 });
 
 app.get("/api/vodafone/status", (req, res) => {
   res.json({
-    success: true,
-    carrier: cellularIntegration.carrier
+    authorised: false,
+    status: "carrier approval pending"
   });
 });
 
 app.get("/api/cellular/status", (req, res) => {
   res.json({
-    success: true,
-    cellular: cellularIntegration
+    connected: false,
+    status: "not connected",
+    transmissionEnabled: false
   });
 });
 
-/* ==========================================
-   AUTHENTICATED USER ROUTES
-   ========================================== */
+/* AUTHENTICATION */
+
+app.post(
+  "/api/auth/me",
+  authenticationLimiter,
+  requireAuthentication,
+  (req, res) => {
+    res.json({
+      success: true,
+      user: {
+        id: req.user.id,
+        email: req.user.email || null
+      },
+      roles: req.userRoles,
+      version: VERSION
+    });
+  }
+);
 
 app.get(
   "/api/auth/me",
   requireAuthentication,
-  async (req, res) => {
-    try {
-      const roles = await getUserRoles(req.user.id);
-
-      res.json({
-        success: true,
-        user: req.user,
-        roles,
-        workspaceAccess: roles.length > 0
-      });
-    } catch (error) {
-      console.error("User role request failed:", error.message);
-
-      res.status(503).json({
-        success: false,
-        message: "Unable to load workspace roles."
-      });
-    }
+  (req, res) => {
+    res.json({
+      success: true,
+      user: {
+        id: req.user.id,
+        email: req.user.email || null
+      },
+      roles: req.userRoles,
+      version: VERSION
+    });
   }
 );
 
 app.get(
   "/api/auth/roles",
   requireAuthentication,
-  async (req, res) => {
-    try {
-      const roles = await getUserRoles(req.user.id);
-
-      res.json({
-        success: true,
-        roles
-      });
-    } catch (error) {
-      res.status(503).json({
-        success: false,
-        message: "Unable to load roles."
-      });
-    }
-  }
-);
-
-app.get(
-  "/api/cellular/device",
-  requireAuthentication,
   (req, res) => {
     res.json({
       success: true,
-      deviceIdentification:
-        cellularIntegration.deviceIdentification,
-      esim: cellularIntegration.esim
+      roles: req.userRoles,
+      version: VERSION
     });
   }
 );
 
-/* ==========================================
-   ADMINISTRATOR ROUTES
-   ========================================== */
+/* WORKSPACES */
 
-/*
- * Reports setup status to an authenticated user.
- * Does not reveal the allowlist or private secret.
- */
+app.get(
+  "/api/workspace",
+  requireAuthentication,
+  (req, res) => {
+    res.json({
+      success: true,
+      user: req.user.id,
+      roles: req.userRoles
+    });
+  }
+);
+
+app.get(
+  "/api/workspace/operations",
+  requireAuthentication,
+  requireRole("operations"),
+  (req, res) => {
+    res.json({
+      success: true,
+      workspace: "operations",
+      status: "available"
+    });
+  }
+);
+
+app.get(
+  "/api/workspace/government",
+  requireAuthentication,
+  requireRole("government_review"),
+  (req, res) => {
+    res.json({
+      success: true,
+      workspace: "government_review",
+      status: "available"
+    });
+  }
+);
+
+app.get(
+  "/api/workspace/carrier",
+  requireAuthentication,
+  requireRole("carrier_review"),
+  (req, res) => {
+    res.json({
+      success: true,
+      workspace: "carrier_review",
+      status: "available"
+    });
+  }
+);
+
+/* ADMINISTRATOR STATUS */
 
 app.get(
   "/api/admin/status",
   requireAuthentication,
+  requireAdministrator,
   async (req, res) => {
     try {
-      const state = await getBootstrapState();
-      const roles = await getUserRoles(req.user.id);
+      const state = await supabaseRequest(
+        "/rest/v1/hawarsawar_admin_bootstrap_state" +
+        "?singleton=eq.true&select=completed_at,completed_by"
+      );
 
       res.json({
         success: true,
-        bootstrapCompleted: state.completed,
-        isAdministrator: roles.includes("admin"),
-        initialSetupEligible:
-          !state.completed &&
-          isBootstrapAllowed(req.user.id)
+        administrator: true,
+        bootstrapCompleted: Boolean(
+          state?.[0]?.completed_at
+        ),
+        version: VERSION
       });
-    } catch (error) {
-      console.error("Admin status error:", error.message);
 
-      res.status(503).json({
-        success: false,
-        message: "Unable to load administrator status."
-      });
+    } catch (error) {
+      return res.status(503).json(safeError(error));
     }
   }
 );
 
 /*
- * One-time initial administrator bootstrap.
+ * INITIAL ADMINISTRATOR BOOTSTRAP
  *
- * Requirements:
- * - Verified Supabase login.
- * - UID present in private Render allowlist.
- * - Private bootstrap secret supplied by trusted adult.
- * - Bootstrap state still pending.
+ * Requires:
+ * - Verified Supabase session.
+ * - User ID in server-side allowlist.
+ * - Bootstrap secret stored only in Render.
+ * - One-time database bootstrap function.
  *
- * Actor and target are derived from the authenticated user.
+ * Do not use this endpoint until a trusted adult
+ * has reviewed and approved the administrator setup.
  */
 
 app.post(
   "/api/admin/bootstrap",
-  bootstrapRateLimit,
+  authenticationLimiter,
   requireAuthentication,
   async (req, res) => {
     try {
-      if (!isBootstrapAllowed(req.user.id)) {
-        return res.status(403).json({
-          success: false,
-          message: "Initial administrator authorisation required."
-        });
+      if (!ADMIN_BOOTSTRAP_SECRET) {
+        return sendError(
+          res,
+          503,
+          "Administrator bootstrap is not configured."
+        );
       }
 
+      const suppliedSecret =
+        req.headers["x-admin-bootstrap-secret"];
+
       if (
-        !ADMIN_BOOTSTRAP_SECRET ||
-        ADMIN_BOOTSTRAP_SECRET.length < 32
+        typeof suppliedSecret !== "string" ||
+        suppliedSecret.length !== ADMIN_BOOTSTRAP_SECRET.length
       ) {
-        return res.status(503).json({
-          success: false,
-          message: "Bootstrap security is not configured."
-        });
+        return sendError(res, 403, "Bootstrap denied.");
       }
 
-      const providedSecret =
-        req.headers["x-hawarsawar-bootstrap-secret"];
+      const crypto = require("crypto");
+
+      const suppliedBuffer = Buffer.from(suppliedSecret);
+      const expectedBuffer = Buffer.from(ADMIN_BOOTSTRAP_SECRET);
 
       if (
-        !constantTimeSecretMatch(
-          providedSecret,
-          ADMIN_BOOTSTRAP_SECRET
+        !crypto.timingSafeEqual(
+          suppliedBuffer,
+          expectedBuffer
         )
       ) {
-        return res.status(403).json({
-          success: false,
-          message: "Bootstrap authorisation failed."
-        });
+        return sendError(res, 403, "Bootstrap denied.");
       }
 
-      const state = await getBootstrapState();
-
-      if (state.completed) {
-        return res.status(409).json({
-          success: false,
-          message: "Initial administrator setup is already complete."
-        });
+      if (!ADMIN_USER_IDS.includes(req.user.id)) {
+        return sendError(
+          res,
+          403,
+          "Account is not on the administrator allowlist."
+        );
       }
 
-      await callAdminBootstrap(req.user.id);
+      const result = await supabaseRequest(
+        "/rest/v1/rpc/hawarsawar_admin_bootstrap",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            p_actor: req.user.id,
+            p_target: req.user.id
+          })
+        }
+      );
 
-      res.status(201).json({
+      res.json({
         success: true,
-        message:
-          "Initial administrator setup completed. Verify administrator access before proceeding.",
-        administratorCreated: true
+        message: "Bootstrap function completed.",
+        result,
+        version: VERSION
       });
-    } catch (error) {
-      console.error("Administrator bootstrap failed:", error.message);
 
-      res.status(409).json({
-        success: false,
-        message:
-          "Bootstrap could not be completed. Check the setup state and database permissions."
-      });
+    } catch (error) {
+      console.error("Bootstrap failed:", error.message);
+
+      return sendError(
+        res,
+        409,
+        "Bootstrap could not be completed."
+      );
     }
   }
 );
 
-/*
- * Approve a role for another user.
- */
+/* ADMIN ROLE MANAGEMENT */
 
 app.post(
   "/api/admin/roles/approve",
   requireAuthentication,
-  requireRole("admin"),
+  requireAdministrator,
   async (req, res) => {
     try {
-      const targetUserId = req.body?.targetUserId;
-      const role = req.body?.role;
+      const { targetUserId, role } = req.body;
 
-      if (!validUuid(targetUserId)) {
-        return res.status(400).json({
-          success: false,
-          message: "A valid target user ID is required."
-        });
-      }
-
-      if (!ALLOWED_ROLES.includes(role)) {
-        return res.status(400).json({
-          success: false,
-          message: "Role not permitted."
-        });
+      if (
+        !isUUID(targetUserId) ||
+        !ALLOWED_ROLES.includes(role)
+      ) {
+        return sendError(
+          res,
+          400,
+          "Invalid target user or role."
+        );
       }
 
       if (targetUserId === req.user.id) {
-        return res.status(403).json({
-          success: false,
-          message: "Self-approval is not permitted."
-        });
+        return sendError(
+          res,
+          403,
+          "Self-approval is not permitted."
+        );
       }
 
-      await callAdminRoleChange(
-        req.user.id,
-        targetUserId,
-        role,
-        "approved"
+      await supabaseRequest(
+        "/rest/v1/rpc/hawarsawar_admin_change_role",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            p_actor: req.user.id,
+            p_target: targetUserId,
+            p_role: role,
+            p_action: "approved"
+          })
+        }
       );
 
-      res.status(200).json({
+      res.json({
         success: true,
         message: "Role approval recorded.",
-        targetUserId,
-        role,
-        action: "approved"
+        version: VERSION
       });
-    } catch (error) {
-      console.error("Role approval failed:", error.message);
 
-      res.status(409).json({
-        success: false,
-        message: "Role approval could not be completed."
-      });
+    } catch (error) {
+      return res.status(409).json(safeError(error));
     }
   }
 );
-
-/*
- * Revoke an existing role.
- */
 
 app.post(
   "/api/admin/roles/revoke",
   requireAuthentication,
-  requireRole("admin"),
+  requireAdministrator,
   async (req, res) => {
     try {
-      const targetUserId = req.body?.targetUserId;
-      const role = req.body?.role;
+      const { targetUserId, role } = req.body;
 
-      if (!validUuid(targetUserId)) {
-        return res.status(400).json({
-          success: false,
-          message: "A valid target user ID is required."
-        });
-      }
-
-      if (!ALLOWED_ROLES.includes(role)) {
-        return res.status(400).json({
-          success: false,
-          message: "Role not permitted."
-        });
+      if (
+        !isUUID(targetUserId) ||
+        !ALLOWED_ROLES.includes(role)
+      ) {
+        return sendError(
+          res,
+          400,
+          "Invalid target user or role."
+        );
       }
 
       if (targetUserId === req.user.id) {
-        return res.status(403).json({
-          success: false,
-          message: "Self-directed role changes are not permitted."
-        });
+        return sendError(
+          res,
+          403,
+          "Self-revocation is not permitted through this endpoint."
+        );
       }
 
-      await callAdminRoleChange(
-        req.user.id,
-        targetUserId,
-        role,
-        "revoked"
+      await supabaseRequest(
+        "/rest/v1/rpc/hawarsawar_admin_change_role",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            p_actor: req.user.id,
+            p_target: targetUserId,
+            p_role: role,
+            p_action: "revoked"
+          })
+        }
       );
 
-      res.status(200).json({
+      res.json({
         success: true,
         message: "Role revocation recorded.",
-        targetUserId,
-        role,
-        action: "revoked"
+        version: VERSION
       });
-    } catch (error) {
-      console.error("Role revocation failed:", error.message);
 
-      res.status(409).json({
-        success: false,
-        message: "Role revocation could not be completed."
-      });
+    } catch (error) {
+      return res.status(409).json(safeError(error));
     }
   }
 );
 
-/* ==========================================
-   ROLE-PROTECTED WORKSPACES
-   ========================================== */
+/* AUDIT HISTORY */
 
 app.get(
-  "/api/cellular/government",
+  "/api/admin/audit",
   requireAuthentication,
-  requireRole("government_review"),
-  (req, res) => {
-    res.json({
-      success: true,
-      government: cellularIntegration.government
-    });
-  }
-);
-
-app.get(
-  "/api/cellular/carrier",
-  requireAuthentication,
-  requireRole("carrier_review"),
-  (req, res) => {
-    res.json({
-      success: true,
-      carrier: cellularIntegration.carrier
-    });
-  }
-);
-
-app.get(
-  "/api/cellular/broadcast",
-  requireAuthentication,
-  requireRole("operations"),
-  (req, res) => {
-    res.json({
-      success: true,
-      publicTransmissionEnabled: false,
-      cellBroadcast: cellularIntegration.cellBroadcast,
-      message:
-        "This endpoint provides status only. It cannot transmit public alerts."
-    });
-  }
-);
-
-app.get(
-  "/api/secure/internal/status",
-  requireAuthentication,
-  requireRole("operations"),
-  (req, res) => {
-    res.json({
-      success: true,
-      internalStatus: "online",
-      roles: req.user.roles
-    });
-  }
-);
-
-app.get(
-  "/api/secure/government/status",
-  requireAuthentication,
-  requireRole("government_review"),
-  (req, res) => {
-    res.json({
-      success: true,
-      government: cellularIntegration.government
-    });
-  }
-);
-
-app.get(
-  "/api/secure/vodafone/status",
-  requireAuthentication,
-  requireRole("carrier_review"),
-  (req, res) => {
-    res.json({
-      success: true,
-      carrier: cellularIntegration.carrier
-    });
-  }
-);
-
-/* ==========================================
-   PERSISTENT CELLULAR RECORDS
-   ========================================== */
-
-app.get(
-  "/api/cellular/records",
-  requireAuthentication,
-  requireRole("operations"),
+  requireAdministrator,
   async (req, res) => {
     try {
-      const records = await getCellularIntegrationRecords();
+      const records = await supabaseRequest(
+        "/rest/v1/hawarsawar_role_audit" +
+        "?select=id,actor_user_id,target_user_id,role,action,created_at" +
+        "&order=created_at.desc&limit=100"
+      );
 
       res.json({
         success: true,
-        source: "supabase",
-        persistent: true,
-        recordCount: records.length,
-        records
+        records,
+        version: VERSION
       });
-    } catch (error) {
-      console.error("Cellular records error:", error.message);
 
-      res.status(503).json({
-        success: false,
-        message: "Unable to retrieve cellular records."
-      });
+    } catch (error) {
+      return res.status(503).json(safeError(error));
     }
   }
 );
 
-app.get(
-  "/api/cellular/audit",
-  requireAuthentication,
-  requireRole("operations"),
-  async (req, res) => {
-    try {
-      const records = await getCellularAuditRecords();
-
-      res.json({
-        success: true,
-        source: "supabase",
-        persistent: true,
-        recordCount: records.length,
-        records
-      });
-    } catch (error) {
-      console.error("Cellular audit error:", error.message);
-
-      res.status(503).json({
-        success: false,
-        message: "Unable to retrieve persistent audit history."
-      });
-    }
-  }
-);
-
-/* ==========================================
-   ALERT VALIDATION ONLY
-   ========================================== */
-
-function validateAlertDraft(body) {
-  const title = String(body.title || "").trim();
-  const message = String(body.message || "").trim();
-
-  if (!title || !message) {
-    return {
-      valid: false,
-      message: "A title and message are required."
-    };
-  }
-
-  if (title.length > 120 || message.length > 2000) {
-    return {
-      valid: false,
-      message: "The draft exceeds the permitted text length."
-    };
-  }
-
-  return {
-    valid: true,
-    title,
-    message
-  };
-}
-
-app.post("/api/alerts/validate", (req, res) => {
-  const result = validateAlertDraft(req.body || {});
-
-  res.status(result.valid ? 200 : 400).json({
-    success: result.valid,
-    validationOnly: true,
-    transmissionEnabled: false,
-    ...result
-  });
-});
+/* ALERT DRAFT VALIDATION ONLY */
 
 app.post(
-  "/api/secure/alerts/validate",
+  "/api/alerts/validate",
   requireAuthentication,
   requireRole("operations"),
   (req, res) => {
-    const result = validateAlertDraft(req.body || {});
+    const { title, message, language } = req.body;
 
-    res.status(result.valid ? 200 : 400).json({
-      success: result.valid,
-      validationOnly: true,
-      transmissionEnabled: false,
-      ...result
+    if (
+      typeof title !== "string" ||
+      typeof message !== "string" ||
+      typeof language !== "string"
+    ) {
+      return sendError(
+        res,
+        400,
+        "Invalid alert draft fields."
+      );
+    }
+
+    if (
+      title.length < 1 ||
+      title.length > 150 ||
+      message.length < 1 ||
+      message.length > 2000 ||
+      !["en", "ar"].includes(language)
+    ) {
+      return sendError(
+        res,
+        400,
+        "Alert draft validation failed."
+      );
+    }
+
+    res.json({
+      success: true,
+      validated: true,
+      stored: false,
+      transmitted: false,
+      message: "Draft validation only. No alert was issued.",
+      version: VERSION
     });
   }
 );
 
-/* ==========================================
-   404 AND ERROR HANDLING
-   ========================================== */
+/* UNKNOWN ROUTES */
 
 app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: "API endpoint not found."
-  });
+  sendError(res, 404, "Endpoint not found.");
 });
+
+/* ERROR HANDLER */
 
 app.use((error, req, res, next) => {
   console.error("Server error:", error.message);
 
-  res.status(500).json({
-    success: false,
-    message: "An internal server error occurred."
-  });
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  sendError(
+    res,
+    500,
+    "Internal server error."
+  );
 });
 
-/* ==========================================
-   START SERVER
-   ========================================== */
+/* START SERVER */
 
-app.listen(PORT, () => {
-  console.log("-----------------------------------");
-  console.log("HAWARSAWAR API SERVER");
-  console.log("Version:", VERSION);
-  console.log("Port:", PORT);
-  console.log("Environment:", process.env.NODE_ENV || "development");
-  console.log("Supabase URL configured:", Boolean(SUPABASE_URL));
-  console.log("Publishable key configured:", Boolean(SUPABASE_PUBLISHABLE_KEY));
-  console.log("Secret key configured:", Boolean(SUPABASE_SECRET_KEY));
-  console.log("Administrator allowlist configured:", ADMIN_USER_IDS.length > 0);
-  console.log("Bootstrap secret configured:", Boolean(ADMIN_BOOTSTRAP_SECRET));
-  console.log("Public Cell Broadcast: DISABLED");
-  console.log("-----------------------------------");
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(
+    `HawarSawar API v${VERSION} listening on port ${PORT}`
+  );
+
+  console.log(
+    "Public Cell Broadcast transmission: DISABLED"
+  );
 });
