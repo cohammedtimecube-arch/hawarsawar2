@@ -5,9 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101b32">
+  <meta name="description" content="HawarSawar internal emergency coordination and monitoring platform.">
   <title>HawarSawar | Emergency Coordination</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <header class="topbar">
     <div class="brand">
@@ -17,6 +19,7 @@
         <p>Emergency Coordination Platform</p>
       </div>
     </div>
+
     <span class="system-status">Checking API...</span>
   </header>
 
@@ -24,33 +27,57 @@
     <section class="welcome">
       <p class="eyebrow">CONTROL CENTRE</p>
       <h2>Emergency coordination dashboard</h2>
-      <p>Internal monitoring, account access and integration status.</p>
+      <p>
+        Internal monitoring, account access and integration status.
+      </p>
     </section>
+
+    <!-- ACCOUNT AUTHENTICATION -->
 
     <section class="panel" id="login-panel">
       <h3>Account authentication</h3>
+
       <p id="account-status">Not signed in</p>
 
       <form id="login-form">
         <label for="email">Email address</label>
-        <input id="email" type="email" autocomplete="username" required>
+        <input
+          id="email"
+          type="email"
+          autocomplete="username"
+          required
+        >
 
         <label for="password">Password</label>
-        <input id="password" type="password"
-          autocomplete="current-password" required>
+        <input
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        >
 
-        <button type="submit" id="login-button">Sign in</button>
+        <button type="submit" id="login-button">
+          Sign in
+        </button>
       </form>
 
-      <button type="button" id="logout-button" hidden>
+      <button
+        type="button"
+        id="logout-button"
+        hidden
+      >
         Sign out
       </button>
 
-      <p id="auth-message" role="status"></p>
+      <p id="auth-message" role="status" aria-live="polite"></p>
+
       <p id="account-email">No active session</p>
     </section>
 
+    <!-- DASHBOARD -->
+
     <section class="cards">
+
       <article class="panel">
         <h3>Workspace Access</h3>
         <p id="workspace-status">Sign-in required</p>
@@ -59,7 +86,9 @@
 
       <article class="panel">
         <h3>Administrator</h3>
-        <p id="admin-status">Administrator status requires sign-in</p>
+        <p id="admin-status">
+          Administrator status requires sign-in
+        </p>
         <p>Administrator activation is restricted.</p>
       </article>
 
@@ -77,26 +106,45 @@
 
       <article class="panel">
         <h3>Cellular Integration</h3>
-        <p class="pending">Not connected</p>
-        <p>IMEI collection disabled. eSIM not connected.</p>
+        <p id="cellular-status" class="pending">
+          Not connected
+        </p>
+        <p>
+          IMEI collection disabled. eSIM not connected.
+        </p>
       </article>
+
     </section>
+
+    <!-- PUBLIC TRANSMISSION SAFETY -->
 
     <section class="notice">
       <h3>Public alert transmission</h3>
+
       <p>
         Public Cell Broadcast transmission is disabled.
-        This dashboard provides internal coordination and status
-        monitoring only.
+        This dashboard provides internal coordination and
+        status monitoring only.
       </p>
-      <span class="disabled-label">TRANSMISSION DISABLED</span>
+
+      <span class="disabled-label">
+        TRANSMISSION DISABLED
+      </span>
     </section>
+
   </main>
 
   <footer>
-    HawarSawar · Internal Coordination Platform · v1.0
+    HawarSawar · Internal Coordination Platform · v2.7.0
   </footer>
 
+  <!-- SUPABASE CLIENT -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- HAWARSAWAR FRONTEND -->
+
   <script src="script.js"></script>
+
 </body>
 </html>
